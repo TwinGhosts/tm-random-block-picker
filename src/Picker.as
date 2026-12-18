@@ -56,5 +56,6 @@ void PickRandomBlocks(int count)
         return;
     }
 
+    ResetSelection();
     startnew(LoadPreviewsAsync);
 }
