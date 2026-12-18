@@ -8,7 +8,9 @@ void RenderBlockListWindow()
     if (UI::Begin("Random Block Picker", S_ShowWindow)) {
         RenderControls();
 
-        if (g_PickerError.Length > 0) {
+        if (g_Rolling) {
+            RenderContentSpinner();
+        } else if (g_PickerError.Length > 0) {
             UI::TextDisabled(g_PickerError);
         } else if (g_Blocks.Length == 0) {
             UI::TextDisabled("No blocks picked yet.");
@@ -19,6 +21,16 @@ void RenderBlockListWindow()
     UI::End();
 }
 
+// Big spinner in the middle of the content area while rolling.
+void RenderContentSpinner()
+{
+    const float size = 48;
+    vec2 avail = UI::GetContentRegionAvail();
+    vec2 pos = UI::GetCursorPos();
+    UI::SetCursorPos(pos + vec2(Math::Max(0.0f, (avail.x - size) / 2.0f), Math::Max(0.0f, (avail.y - size) / 2.0f)));
+    Spinner(size);
+}
+
 // Roll button, result count and the block type filters.
 void RenderControls()
 {
@@ -26,13 +38,19 @@ void RenderControls()
     UI::PushStyleColor(UI::Col::Button, vec4(0.16f, 0.62f, 0.28f, 1.0f));
     UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.20f, 0.74f, 0.34f, 1.0f));
     UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
-    bool roll = UI::Button("Roll", vec2(140, 40));
+    // As tall as the two lines of options next to it.
+    float rollHeight = UI::GetFrameHeight() * 2.0f + UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
+    UI::BeginDisabled(g_Rolling);
+    bool roll = UI::Button("Roll", vec2(140, rollHeight));
+    UI::EndDisabled();
     UI::PopStyleColor(3);
     if (roll) {
-        PickRandomBlocks(S_BlockCount);
+        startnew(RollAsync);
     }
 
+    // Results on the top line, filters below it, both right of Roll.
     UI::SameLine();
+    UI::BeginGroup();
     UI::SetNextItemWidth(100);
     S_BlockCount = Math::Clamp(UI::InputInt("Results", S_BlockCount), 1, 25);
 
@@ -41,6 +59,7 @@ void RenderControls()
     S_IncludeDecoration = UI::Checkbox("Decorations", S_IncludeDecoration);
     UI::SameLine();
     S_IncludeCustom = UI::Checkbox("Custom Blocks", S_IncludeCustom);
+    UI::EndGroup();
 
     UI::Separator();
 }
@@ -72,7 +91,7 @@ void RenderBlockTable()
 
     UI::TableSetupColumn("Preview", UI::TableColumnFlags::WidthFixed, float(S_PreviewSize + 8));
     UI::TableSetupColumn("Block", UI::TableColumnFlags::WidthStretch);
-    UI::TableSetupColumn("Action", UI::TableColumnFlags::WidthFixed, 80);
+    UI::TableSetupColumn("Action", UI::TableColumnFlags::WidthFixed, 92);
 
     for (uint i = 0; i < g_Blocks.Length; i++) {
         auto block = g_Blocks[i];
@@ -126,7 +145,7 @@ void RenderBlockTable()
         vec2 cell = UI::GetCursorScreenPos();
         float contentHeight = bottom - top - UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
         float offsetY = Math::Max(0.0f, (contentHeight - UI::GetFrameHeight()) / 2.0f);
-        float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - buttonWidth);
+        float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - buttonWidth - 12);
         UI::SetCursorScreenPos(vec2(cell.x + offsetX, top + offsetY));
         if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(buttonWidth, 0))) {
             SelectBlock(index);
@@ -149,8 +168,12 @@ void RenderPreview(BlockEntry@ block)
         return;
     }
 
-    // Placeholder while the icon loads, or when the block has none.
+    // Spinner while the icon loads, letters when the block has none.
+    if (!block.IconLoaded) {
+        Spinner(size.x);
+        return;
+    }
     UI::BeginDisabled();
-    UI::Button(block.IconLoaded ? block.Initials : "...", size);
+    UI::Button(block.Initials, size);
     UI::EndDisabled();
 }
