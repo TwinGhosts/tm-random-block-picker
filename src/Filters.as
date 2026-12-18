@@ -14,9 +14,6 @@ bool S_SkipStartFinish = false;
 [Setting category="Filters" name="Skip penalty blocks"]
 bool S_SkipPenalty = false;
 
-[Setting category="Filters" name="Chain blocks"]
-bool S_ChainBlocks = false;
-
 // Shapes and surfaces: when none are ticked, everything is allowed.
 class NameTag
 {
@@ -96,30 +93,6 @@ bool PassesExtraFilters(CGameCtnBlockInfo@ info, const string &in name)
     return MatchesTags(g_ShapeTags, name) && MatchesTags(g_SurfaceTags, name);
 }
 
-// The shape and surface a block's name says it has, like "Road" + "Dirt".
-// Used to chain blocks: two blocks fit when both parts match.
-string GetConnectionKey(const string &in name)
-{
-    string shape = "";
-    for (uint i = 0; i < g_ShapeTags.Length; i++) {
-        if (g_ShapeTags[i].Matches(name)) {
-            shape = g_ShapeTags[i].Label;
-            break;
-        }
-    }
-    string surface = "";
-    for (uint i = 0; i < g_SurfaceTags.Length; i++) {
-        if (g_SurfaceTags[i].Matches(name)) {
-            surface = g_SurfaceTags[i].Label;
-            break;
-        }
-    }
-    if (shape.Length == 0 && surface.Length == 0) {
-        return "";
-    }
-    return shape + "/" + surface;
-}
-
 void RenderTagCheckboxes(array<NameTag@>@ tags)
 {
     for (uint i = 0; i < tags.Length; i++) {
@@ -148,6 +121,4 @@ void RenderExtraFilters()
     RenderTagCheckboxes(g_ShapeTags);
     UI::TextDisabled("Surface (none ticked = all)");
     RenderTagCheckboxes(g_SurfaceTags);
-
-    S_ChainBlocks = UI::Checkbox("Chain: each block matches the previous one's shape and surface", S_ChainBlocks);
 }

@@ -56,7 +56,6 @@ void PickRandomBlocks(int count)
         @articles[j] = tmp;
     }
 
-    string chainKey = "";
     for (uint i = 0; i < articles.Length && int(g_Blocks.Length) < count; i++) {
         // Check the name based filters first, so we don't load blocks we
         // won't show.
@@ -69,19 +68,10 @@ void PickRandomBlocks(int count)
             continue;
         }
 
-        string key = "";
-        if (S_ChainBlocks) {
-            key = GetConnectionKey(rawName);
-            if (key.Length == 0 || (chainKey.Length > 0 && key != chainKey)) {
-                continue;
-            }
-        }
-
         auto block = GetArticleBlock(articles[i]);
         if (block is null || !PassesExtraFilters(block, rawName)) {
             continue;
         }
-        chainKey = key;
         g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName), articles[i].Article.CollectorFid, kind));
     }
 
