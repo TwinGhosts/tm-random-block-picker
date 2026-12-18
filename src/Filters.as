@@ -173,5 +173,11 @@ void RenderExtraFilters()
 
     RenderSeedControls();
 
+    bool challenge = UI::Checkbox("Challenge mode: place the selected block before rolling again", S_ChallengeMode);
+    if (challenge != S_ChallengeMode) {
+        S_ChallengeMode = challenge;
+        ChallengeReset();
+    }
+
     RenderExcludedList();
 }

@@ -43,6 +43,7 @@ void SelectBlock(int index)
     @pmt.CursorBlockModel = g_Blocks[index].Info;
     g_Selected = index;
     g_Highlighted = index;
+    ChallengeOnSelected(g_Blocks[index]);
 }
 
 // Arrow keys and Enter, while the window has focus.

@@ -5,7 +5,7 @@ bool g_Rolling = false;
 // Whether a new roll may start right now.
 bool CanRoll()
 {
-    return !g_Rolling;
+    return !g_Rolling && !IsChallengeLocked();
 }
 
 // Starts a roll from the button or the hotkey.
@@ -113,6 +113,7 @@ void PickRandomBlocks(int count)
     }
 
     RememberRoll();
+    ChallengeOnRolled();
     ResetSelection();
     startnew(LoadPreviewsAsync);
 }
