@@ -4,11 +4,9 @@ void RenderBlockListWindow()
         return;
     }
 
-    UI::SetNextWindowSize(420, 360, UI::Cond::FirstUseEver);
+    UI::SetNextWindowSize(480, 420, UI::Cond::FirstUseEver);
     if (UI::Begin("Random Block Picker", S_ShowWindow)) {
-        if (UI::Button((g_Blocks.Length == 0 ? "Pick " : "Reroll ") + S_BlockCount + " random blocks")) {
-            PickRandomBlocks(S_BlockCount);
-        }
+        RenderControls();
 
         if (g_PickerError.Length > 0) {
             UI::TextDisabled(g_PickerError);
@@ -19,6 +17,26 @@ void RenderBlockListWindow()
         }
     }
     UI::End();
+}
+
+// Roll button, result count and the block type filters.
+void RenderControls()
+{
+    if (UI::Button("Roll")) {
+        PickRandomBlocks(S_BlockCount);
+    }
+
+    UI::SameLine();
+    UI::SetNextItemWidth(100);
+    S_BlockCount = Math::Clamp(UI::InputInt("Results", S_BlockCount), 1, 25);
+
+    S_IncludeDefault = UI::Checkbox("Default Blocks", S_IncludeDefault);
+    UI::SameLine();
+    S_IncludeDecoration = UI::Checkbox("Decorations", S_IncludeDecoration);
+    UI::SameLine();
+    S_IncludeCustom = UI::Checkbox("Custom Blocks", S_IncludeCustom);
+
+    UI::Separator();
 }
 
 void RenderBlockTable()
@@ -44,10 +62,7 @@ void RenderBlockTable()
         if (block.PageName.Length > 0) {
             UI::TextDisabled(block.PageName);
         }
-        // Official blocks often use their name as description, so skip it then.
-        if (block.Description.Length > 0 && block.Description != block.Name) {
-            UI::TextWrapped(block.Description);
-        }
+        UI::Text(BlockKindLabel(block.Kind));
 
         UI::PopID();
     }
