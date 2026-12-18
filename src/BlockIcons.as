@@ -79,7 +79,7 @@ string GetReadablePath(CSystemFidFile@ fid)
 
     // Official blocks: extract from the game packs to OpenplanetNext/Extract,
     // keeping the folder layout below GameData.
-    string extracted = GetExtractPath(fullName, fileName);
+    string extracted = GetExtractPath(fid);
     if (extracted.Length == 0 || !IO::FileExists(extracted)) {
         Fids::Extract(fid);
     }
@@ -90,19 +90,36 @@ string GetReadablePath(CSystemFidFile@ fid)
     // The layout guess was wrong, so look for the file by name.
     string found = FindExtractedFile(fileName);
     if (found.Length == 0) {
-        trace("Extracted " + fileName + " but could not find it. Full name: " + fullName);
+        string folderName = fid.ParentFolder is null ? "none" : string(fid.ParentFolder.FullDirName);
+        trace("Extracted " + fileName + " but could not find it at " + extracted + " (game folder: " + folderName + ")");
     }
     return found;
 }
 
-string GetExtractPath(const string &in fullName, const string &in fileName)
+// Official block files report "<virtual>" as their full name, so we rebuild
+// the path by walking up the parent folders until we reach GameData.
+string GetExtractPath(CSystemFidFile@ fid)
 {
-    string normalized = fullName.Replace("/", "\\");
-    int ix = normalized.IndexOf("GameData\\");
+    string rel = fid.FileName;
+    auto folder = fid.ParentFolder;
+    while (folder !is null) {
+        string name = folder.DirName;
+        if (name.Length > 0) {
+            rel = name + "/" + rel;
+        }
+        if (name.ToLower() == "gamedata") {
+            return IO::FromDataFolder("Extract/" + rel);
+        }
+        @folder = folder.ParentFolder;
+    }
+
+    // No GameData folder above it, so fall back on the full name.
+    string normalized = string(fid.FullFileName).Replace("\\", "/");
+    int ix = normalized.IndexOf("GameData/");
     if (ix < 0) {
         return "";
     }
-    return IO::FromDataFolder("Extract\\" + normalized.SubStr(ix));
+    return IO::FromDataFolder("Extract/" + normalized.SubStr(ix));
 }
 
 string FindExtractedFile(const string &in fileName)
