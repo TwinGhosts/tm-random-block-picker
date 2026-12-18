@@ -86,12 +86,17 @@ void PickRandomBlocks(int count)
         @articles[j] = tmp;
     }
 
-    uint next = 0;
-    for (uint s = 0; s < slots.Length; s++) {
-        if (slots[s] !is null) {
-            continue;
+    // First pass skips soft rejects like recently rolled blocks. If that
+    // leaves rows empty, a second pass allows them after all.
+    for (int pass = 0; pass < 2; pass++) {
+        bool strict = pass == 0;
+        uint next = 0;
+        for (uint s = 0; s < slots.Length; s++) {
+            if (slots[s] !is null) {
+                continue;
+            }
+            @slots[s] = TakeNextBlock(articles, next, taken, strict);
         }
-        @slots[s] = TakeNextBlock(articles, next, taken);
     }
 
     // Close the gaps when there weren't enough blocks to fill every row.
@@ -106,13 +111,15 @@ void PickRandomBlocks(int count)
         return;
     }
 
+    RememberRoll();
     ResetSelection();
     startnew(LoadPreviewsAsync);
 }
 
 // Walks the shuffled articles from `next` and returns the first block that
-// passes every filter and isn't already in the list, or null.
-BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &inout next, array<string>@ taken)
+// passes every filter and isn't already in the list, or null. With
+// strict, blocks from recent rolls are skipped too.
+BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &inout next, array<string>@ taken, bool strict)
 {
     while (next < articles.Length) {
         auto node = articles[next];
@@ -120,6 +127,9 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &in
 
         string rawName = node.Article.Name;
         if (taken.Find(rawName) >= 0 || IsExcluded(rawName)) {
+            continue;
+        }
+        if (strict && WasRolledRecently(rawName)) {
             continue;
         }
         // Check the name based filters first, so we don't load blocks we

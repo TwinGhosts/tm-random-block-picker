@@ -168,5 +168,8 @@ void RenderExtraFilters()
     UI::TextDisabled("Surface (none ticked = all)");
     RenderTagCheckboxes(g_SurfaceTags);
 
+    UI::SetNextItemWidth(120);
+    S_NoRepeatRolls = UI::SliderInt("No repeats for this many rolls", S_NoRepeatRolls, 0, 10);
+
     RenderExcludedList();
 }
