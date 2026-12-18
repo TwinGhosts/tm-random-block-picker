@@ -3,18 +3,18 @@ class BlockEntry
 {
     CGameCtnBlockInfo@ Info;
     string Name;
-    string Description;
     string PageName;
+    BlockKind Kind;
     UI::Texture@ Preview;
     CSystemFidFile@ Fid;
     bool IconLoaded = false;
 
-    BlockEntry(CGameCtnBlockInfo@ info, const string &in displayName = "", CSystemFidFile@ fid = null)
+    BlockEntry(CGameCtnBlockInfo@ info, const string &in displayName, CSystemFidFile@ fid, BlockKind kind)
     {
         @Info = info;
         @Fid = fid;
-        Name = displayName.Length > 0 ? displayName : string(info.Name);
-        Description = string(info.Description);
+        Kind = kind;
+        Name = PrettyBlockName(displayName.Length > 0 ? displayName : string(info.Name));
         PageName = string(info.PageName);
     }
 

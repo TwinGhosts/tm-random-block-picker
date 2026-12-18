@@ -39,15 +39,20 @@ void PickRandomBlocks(int count)
     }
 
     for (uint i = 0; i < articles.Length && int(g_Blocks.Length) < count; i++) {
+        // Check the filters first, so we don't load blocks we won't show.
+        BlockKind kind = GetArticleKind(articles[i]);
+        if (!IsKindEnabled(kind)) {
+            continue;
+        }
         auto block = GetArticleBlock(articles[i]);
         if (block is null) {
             continue;
         }
-        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName), articles[i].Article.CollectorFid));
+        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName), articles[i].Article.CollectorFid, kind));
     }
 
     if (g_Blocks.Length == 0) {
-        g_PickerError = "No blocks found in your inventory.";
+        g_PickerError = "No blocks match the selected filters.";
         return;
     }
 
