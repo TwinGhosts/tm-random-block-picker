@@ -18,21 +18,29 @@ void CollectInventoryArticles(CGameCtnArticleNode@ node, array<CGameCtnArticleNo
     }
 
     auto article = cast<CGameCtnArticleNodeArticle>(node);
-    if (article !is null && article.Article !is null && !IsItemOrMacroblock(article.Article)) {
+    if (article !is null && article.Article !is null && !IsMacroblockArticle(article.Article)) {
         result.InsertLast(article);
     }
 }
 
-// Checks the file name so we can skip items and macroblocks without
-// loading them.
-bool IsItemOrMacroblock(CGameCtnArticle@ article)
+// Checks the file name, so we can sort articles without loading them.
+bool ArticleFileEndsWith(CGameCtnArticle@ article, const string &in suffix)
 {
     auto fid = article.CollectorFid;
     if (fid is null) {
         return false;
     }
-    string fileName = string(fid.FileName).ToLower();
-    return fileName.EndsWith(".item.gbx") || fileName.EndsWith(".macroblock.gbx");
+    return string(fid.FileName).ToLower().EndsWith(suffix);
+}
+
+bool IsItemArticle(CGameCtnArticle@ article)
+{
+    return ArticleFileEndsWith(article, ".item.gbx");
+}
+
+bool IsMacroblockArticle(CGameCtnArticle@ article)
+{
+    return ArticleFileEndsWith(article, ".macroblock.gbx");
 }
 
 array<CGameCtnArticleNodeArticle@> GetInventoryArticles(CGameEditorPluginMapMapType@ pmt)
@@ -49,13 +57,19 @@ array<CGameCtnArticleNodeArticle@> GetInventoryArticles(CGameEditorPluginMapMapT
     return result;
 }
 
-// Returns the block behind an inventory article, or null for items,
-// macroblocks and anything else that is not a block.
-CGameCtnBlockInfo@ GetArticleBlock(CGameCtnArticleNodeArticle@ node)
+// Loads the block or item model behind an inventory article.
+CMwNod@ GetArticleNod(CGameCtnArticleNodeArticle@ node)
 {
     auto nod = node.Article.LoadedNod;
     if (nod is null) {
         @nod = node.GetCollectorNod();
     }
-    return cast<CGameCtnBlockInfo>(nod);
+    return nod;
+}
+
+// Returns the block behind an inventory article, or null for items,
+// macroblocks and anything else that is not a block.
+CGameCtnBlockInfo@ GetArticleBlock(CGameCtnArticleNodeArticle@ node)
+{
+    return cast<CGameCtnBlockInfo>(GetArticleNod(node));
 }

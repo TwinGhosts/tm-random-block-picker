@@ -3,7 +3,11 @@ enum BlockKind
 {
     Default,
     Decoration,
-    Custom
+    Custom,
+    // Custom and club items from the Items inventory.
+    CustomItem,
+    // Official items are never rolled.
+    OfficialItem
 }
 
 string BlockKindLabel(BlockKind kind)
@@ -11,6 +15,8 @@ string BlockKindLabel(BlockKind kind)
     switch (kind) {
         case BlockKind::Decoration: return "\\$9d6Decoration";
         case BlockKind::Custom: return "\\$e9fCustom";
+        case BlockKind::CustomItem: return "\\$fb6Custom item";
+        case BlockKind::OfficialItem: return "\\$aaaOfficial item";
     }
     return "\\$8cfDefault";
 }
@@ -20,6 +26,8 @@ bool IsKindEnabled(BlockKind kind)
     switch (kind) {
         case BlockKind::Decoration: return S_IncludeDecoration;
         case BlockKind::Custom: return S_IncludeCustom;
+        case BlockKind::CustomItem: return S_IncludeCustomItems;
+        case BlockKind::OfficialItem: return false;
     }
     return S_IncludeDefault;
 }
@@ -28,6 +36,9 @@ bool IsKindEnabled(BlockKind kind)
 BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
 {
     auto fid = node.Article.CollectorFid;
+    if (IsItemArticle(node.Article)) {
+        return IsOfficialItem(node) ? BlockKind::OfficialItem : BlockKind::CustomItem;
+    }
     if (fid !is null) {
         string fullName = fid.FullFileName;
         // Custom blocks get a generated "_CustomBlock" file name, and any
@@ -54,4 +65,22 @@ BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
         return BlockKind::Decoration;
     }
     return BlockKind::Default;
+}
+
+// Official items live in the "Official" folder of the Items inventory and
+// come from the game packs. Club and custom items are everything else.
+bool IsOfficialItem(CGameCtnArticleNodeArticle@ node)
+{
+    auto fid = node.Article.CollectorFid;
+    if (fid !is null && string(fid.FullFileName) == "<virtual>") {
+        return true;
+    }
+    auto parent = node.ParentNode;
+    while (parent !is null) {
+        if (string(parent.Name).ToLower() == "official") {
+            return true;
+        }
+        @parent = parent.ParentNode;
+    }
+    return false;
 }

@@ -16,5 +16,8 @@ bool S_IncludeDecoration = true;
 [Setting category="Filters" name="Custom blocks"]
 bool S_IncludeCustom = true;
 
+[Setting category="Filters" name="Custom items"]
+bool S_IncludeCustomItems = true;
+
 [Setting category="General" name="Controller navigation" description="D-pad moves the highlight and A selects while the window has focus."]
 bool S_ControllerNavigation = true;
