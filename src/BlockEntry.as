@@ -21,6 +21,6 @@ class BlockEntry
         if (Name.Length == 0) {
             return "?";
         }
-        return Name.SubStr(0, Math::Min(2, Name.Length)).ToUpper();
+        return Name.SubStr(0, Math::Min(2, int(Name.Length))).ToUpper();
     }
 }

@@ -29,7 +29,7 @@ void PickRandomBlocks(int count)
     }
 
     array<uint> used;
-    uint wanted = Math::Min(uint(count), total);
+    uint wanted = uint(Math::Min(count, int(total)));
     while (g_Blocks.Length < wanted && used.Length < total) {
         uint index = uint(Math::Rand(0, int(total)));
         if (used.Find(index) >= 0) {
