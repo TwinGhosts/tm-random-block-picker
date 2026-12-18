@@ -10,7 +10,8 @@ CGameEditorPluginMapMapType@ GetPluginMap()
     return editor.PluginMapType;
 }
 
-// Fills g_Blocks with up to `count` different random blocks from the editor.
+// Fills g_Blocks with up to `count` different random blocks from the
+// player's editor inventory.
 void PickRandomBlocks(int count)
 {
     g_Blocks.RemoveRange(0, g_Blocks.Length);
@@ -22,25 +23,30 @@ void PickRandomBlocks(int count)
         return;
     }
 
-    uint total = pmt.BlockModels.Length;
-    if (total == 0) {
-        g_PickerError = "No blocks found in the editor.";
+    auto articles = GetInventoryArticles(pmt);
+    if (articles.Length == 0) {
+        g_PickerError = "No blocks found in your inventory.";
         return;
     }
 
-    array<uint> used;
-    uint wanted = uint(Math::Min(count, int(total)));
-    while (g_Blocks.Length < wanted && used.Length < total) {
-        uint index = uint(Math::Rand(0, int(total)));
-        if (used.Find(index) >= 0) {
-            continue;
-        }
-        used.InsertLast(index);
+    // Shuffle the article list, then take blocks from the front until we
+    // have enough. Items and macroblocks are skipped.
+    for (int i = int(articles.Length) - 1; i > 0; i--) {
+        int j = Math::Rand(0, i + 1);
+        auto tmp = articles[i];
+        @articles[i] = articles[j];
+        @articles[j] = tmp;
+    }
 
-        auto info = pmt.BlockModels[index];
-        if (info is null) {
+    for (uint i = 0; i < articles.Length && int(g_Blocks.Length) < count; i++) {
+        auto block = GetArticleBlock(articles[i]);
+        if (block is null) {
             continue;
         }
-        g_Blocks.InsertLast(BlockEntry(info));
+        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName)));
+    }
+
+    if (g_Blocks.Length == 0) {
+        g_PickerError = "No blocks found in your inventory.";
     }
 }
