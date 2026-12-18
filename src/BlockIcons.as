@@ -80,11 +80,13 @@ string GetReadablePath(CSystemFidFile@ fid)
     // Official blocks: extract from the game packs to OpenplanetNext/Extract,
     // keeping the folder layout below GameData.
     string extracted = GetExtractPath(fid);
-    if (extracted.Length == 0 || !IO::FileExists(extracted)) {
+    string onDisk = FindExtractedCopy(extracted, fileName);
+    if (onDisk.Length == 0) {
         Fids::Extract(fid);
+        onDisk = FindExtractedCopy(extracted, fileName);
     }
-    if (extracted.Length > 0 && IO::FileExists(extracted)) {
-        return extracted;
+    if (onDisk.Length > 0) {
+        return onDisk;
     }
 
     // The layout guess was wrong, so look for the file by name.
@@ -120,6 +122,27 @@ string GetExtractPath(CSystemFidFile@ fid)
         return "";
     }
     return IO::FromDataFolder("Extract/" + normalized.SubStr(ix));
+}
+
+// Fids::Extract does not always write to the path we expect. For official
+// blocks it makes an empty folder named after the file and writes the file
+// next to it with the name doubled, e.g. "X.EDClassic.GbxX.EDClassic.Gbx".
+string FindExtractedCopy(const string &in expected, const string &in fileName)
+{
+    if (expected.Length == 0) {
+        return "";
+    }
+    array<string> candidates = {
+        expected,
+        expected + fileName,
+        expected + "/" + fileName
+    };
+    for (uint i = 0; i < candidates.Length; i++) {
+        if (IO::FileExists(candidates[i])) {
+            return candidates[i];
+        }
+    }
+    return "";
 }
 
 string FindExtractedFile(const string &in fileName)
