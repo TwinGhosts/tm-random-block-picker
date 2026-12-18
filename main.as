@@ -1,6 +1,6 @@
 void Main()
 {
-    print("Random Block Picker loaded.");
+    print("TG - Random Block Picker loaded.");
     LoadTagSettings();
 
     bool wasInEditor = false;
@@ -24,7 +24,7 @@ void Main()
 
 void RenderMenu()
 {
-    if (UI::MenuItem("Random Block Picker", "", S_ShowWindow)) {
+    if (UI::MenuItem("TG - Random Block Picker", "", S_ShowWindow)) {
         S_ShowWindow = !S_ShowWindow;
     }
 }
