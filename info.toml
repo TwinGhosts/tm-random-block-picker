@@ -1,0 +1,8 @@
+[meta]
+name     = "Random Block Picker"
+author   = "TwinGhosts"
+category = "Map Editor"
+version  = "0.1.0"
+
+[game]
+supported_games = ["TMNEXT"]
