@@ -1,0 +1,19 @@
+# Openplanet build outputs
+*.op
+*.zip
+
+# Local Openplanet settings and logs
+Openplanet.log
+*.log
+
+# Editor settings
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
