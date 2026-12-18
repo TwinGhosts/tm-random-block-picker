@@ -6,7 +6,7 @@ void RenderBlockListWindow()
 
     UI::SetNextWindowSize(420, 360, UI::Cond::FirstUseEver);
     if (UI::Begin("Random Block Picker", S_ShowWindow)) {
-        if (UI::Button("Pick " + S_BlockCount + " random blocks")) {
+        if (UI::Button((g_Blocks.Length == 0 ? "Pick " : "Reroll ") + S_BlockCount + " random blocks")) {
             PickRandomBlocks(S_BlockCount);
         }
 
