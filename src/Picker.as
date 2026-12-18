@@ -43,10 +43,13 @@ void PickRandomBlocks(int count)
         if (block is null) {
             continue;
         }
-        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName)));
+        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName), articles[i].Article.CollectorFid));
     }
 
     if (g_Blocks.Length == 0) {
         g_PickerError = "No blocks found in your inventory.";
+        return;
     }
+
+    startnew(LoadPreviewsAsync);
 }
