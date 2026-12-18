@@ -1,6 +1,8 @@
 array<BlockEntry@> g_Blocks;
 string g_PickerError;
 bool g_Rolling = false;
+// Position in the shuffled article list while picking.
+uint g_PickCursor = 0;
 
 // Whether a new roll may start right now.
 bool CanRoll()
@@ -48,20 +50,22 @@ void PickRandomBlocks(int count)
 {
     g_PickerError = "";
 
+    BlockEntry@ EMPTY_SLOT = null;
+
     // Keep pinned entries at the same row, and drop the rest.
     array<BlockEntry@> slots;
     array<string> taken;
     for (uint i = 0; i < g_Blocks.Length; i++) {
         if (g_Blocks[i].Pinned) {
             while (slots.Length < i) {
-                slots.InsertLast(null);
+                slots.InsertLast(EMPTY_SLOT);
             }
             slots.InsertLast(g_Blocks[i]);
             taken.InsertLast(g_Blocks[i].ArticleName);
         }
     }
     while (int(slots.Length) < count) {
-        slots.InsertLast(null);
+        slots.InsertLast(EMPTY_SLOT);
     }
     g_Blocks.RemoveRange(0, g_Blocks.Length);
 
@@ -91,12 +95,12 @@ void PickRandomBlocks(int count)
     // leaves rows empty, a second pass allows them after all.
     for (int pass = 0; pass < 2; pass++) {
         bool strict = pass == 0;
-        uint next = 0;
+        g_PickCursor = 0;
         for (uint s = 0; s < slots.Length; s++) {
             if (slots[s] !is null) {
                 continue;
             }
-            @slots[s] = TakeNextBlock(articles, next, taken, strict);
+            @slots[s] = TakeNextBlock(articles, taken, strict);
         }
     }
 
@@ -118,14 +122,14 @@ void PickRandomBlocks(int count)
     startnew(LoadPreviewsAsync);
 }
 
-// Walks the shuffled articles from `next` and returns the first block that
+// Walks the shuffled articles from g_PickCursor and returns the first block that
 // passes every filter and isn't already in the list, or null. With
 // strict, blocks from recent rolls are skipped too.
-BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &inout next, array<string>@ taken, bool strict)
+BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, array<string>@ taken, bool strict)
 {
-    while (next < articles.Length) {
-        auto node = articles[next];
-        next++;
+    while (g_PickCursor < articles.Length) {
+        auto node = articles[g_PickCursor];
+        g_PickCursor++;
 
         string rawName = node.Article.Name;
         if (taken.Find(rawName) >= 0 || IsExcluded(rawName)) {
