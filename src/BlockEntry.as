@@ -9,6 +9,10 @@ class BlockEntry
     CSystemFidFile@ Fid;
     bool IconLoaded = false;
 
+    // Screen position of the row from the last frame, for mouse hover.
+    float RowTop = 0;
+    float RowBottom = 0;
+
     BlockEntry(CGameCtnBlockInfo@ info, const string &in displayName, CSystemFidFile@ fid, BlockKind kind)
     {
         @Info = info;

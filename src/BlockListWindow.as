@@ -39,23 +39,70 @@ void RenderControls()
     UI::Separator();
 }
 
+const vec4 HIGHLIGHT_COLOR = vec4(0.30f, 0.50f, 0.95f, 0.35f);
+const vec4 SELECTED_COLOR = vec4(0.30f, 0.80f, 0.40f, 0.35f);
+
+vec2 g_LastMouse;
+
 void RenderBlockTable()
 {
+    HandleKeyboardNavigation();
+    HandleControllerNavigation();
+
+    // Horizontal extent of the table on screen, for mouse hover checks.
+    vec2 tableMin = UI::GetCursorScreenPos();
+    vec2 tableMax = tableMin + UI::GetContentRegionAvail();
+    vec2 mouse = UI::GetMousePos();
+    bool mouseInTable = mouse.x >= tableMin.x && mouse.x <= tableMax.x
+        && mouse.y >= tableMin.y && mouse.y <= tableMax.y;
+    bool mouseMoved = mouse.x != g_LastMouse.x || mouse.y != g_LastMouse.y;
+    g_LastMouse = mouse;
+    bool clicked = UI::IsMouseClicked(UI::MouseButton::Left);
+
     int flags = UI::TableFlags::RowBg | UI::TableFlags::BordersInnerH | UI::TableFlags::ScrollY;
-    if (!UI::BeginTable("blocks", 2, flags)) {
+    if (!UI::BeginTable("blocks", 3, flags)) {
         return;
     }
 
     UI::TableSetupColumn("Preview", UI::TableColumnFlags::WidthFixed, float(S_PreviewSize + 8));
     UI::TableSetupColumn("Block", UI::TableColumnFlags::WidthStretch);
+    UI::TableSetupColumn("Action", UI::TableColumnFlags::WidthFixed, 80);
 
     for (uint i = 0; i < g_Blocks.Length; i++) {
         auto block = g_Blocks[i];
-        UI::PushID(int(i));
+        int index = int(i);
+        UI::PushID(index);
         UI::TableNextRow();
 
+        // Hover uses the row's position from the previous frame, which is
+        // where the mouse actually is on screen.
+        bool hovered = mouseInTable
+            && mouse.y >= block.RowTop && mouse.y < block.RowBottom;
+        if (hovered) {
+            // Only follow the mouse when it moves, so it doesn't fight the
+            // arrow keys or controller.
+            if (mouseMoved) {
+                g_Highlighted = index;
+            }
+            if (clicked) {
+                SelectBlock(index);
+            }
+        }
+
+        if (index == g_Selected) {
+            UI::TableSetBgColor(UI::TableBgTarget::RowBg1, SELECTED_COLOR);
+        } else if (index == g_Highlighted) {
+            UI::TableSetBgColor(UI::TableBgTarget::RowBg1, HIGHLIGHT_COLOR);
+        }
+
         UI::TableNextColumn();
+        float top = UI::GetCursorScreenPos().y;
+        if (index == g_Highlighted && g_ScrollToHighlight) {
+            UI::SetScrollHereY(0.5f);
+            g_ScrollToHighlight = false;
+        }
         RenderPreview(block);
+        float bottom = UI::GetCursorScreenPos().y;
 
         UI::TableNextColumn();
         UI::Text(block.Name);
@@ -63,7 +110,16 @@ void RenderBlockTable()
             UI::TextDisabled(block.PageName);
         }
         UI::Text(BlockKindLabel(block.Kind));
+        bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
 
+        UI::TableNextColumn();
+        if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(72, 0))) {
+            SelectBlock(index);
+        }
+        bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
+
+        block.RowTop = top;
+        block.RowBottom = bottom;
         UI::PopID();
     }
 
