@@ -113,16 +113,18 @@ void RenderBlockTable()
         bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
 
         UI::TableNextColumn();
-        // Center the button using the row height from the last frame.
-        float rowHeight = block.RowBottom - block.RowTop;
-        float offset = (rowHeight - UI::GetFrameHeight()) / 2.0f;
-        if (offset > 0) {
-            UI::SetCursorPosY(UI::GetCursorPos().y + offset);
-        }
-        if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(72, 0))) {
+        // Center the button vertically against the preview and text we just
+        // drew, and keep it right aligned in its cell. Screen coordinates
+        // keep this correct when the table is scrolled.
+        const float buttonWidth = 72;
+        vec2 cell = UI::GetCursorScreenPos();
+        float contentHeight = bottom - top - UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
+        float offsetY = Math::Max(0.0f, (contentHeight - UI::GetFrameHeight()) / 2.0f);
+        float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - buttonWidth);
+        UI::SetCursorScreenPos(vec2(cell.x + offsetX, top + offsetY));
+        if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(buttonWidth, 0))) {
             SelectBlock(index);
         }
-        bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
 
         block.RowTop = top;
         block.RowBottom = bottom;
