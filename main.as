@@ -1,13 +1,18 @@
+const uint64 challengeTickInterval = 250;
+
 void Main()
 {
+    bool wasInEditor = false;
+    uint64 lastChallengeTick = 0;
+
     print("TG - Random Block Picker loaded.");
     LoadTagSettings();
 
-    bool wasInEditor = false;
-    uint64 lastTick = 0;
-    while (true) {
+    while (true)
+    {
         bool inEditor = GetPluginMap() !is null;
-        if (inEditor && !wasInEditor) {
+        if (inEditor && !wasInEditor)
+        {
             ChallengeReset();
             InvalidateInventory();
             sleep(1000);
@@ -15,8 +20,9 @@ void Main()
         }
         wasInEditor = inEditor;
 
-        if (inEditor && Time::Now - lastTick > 250) {
-            lastTick = Time::Now;
+        if (inEditor && Time::Now - lastChallengeTick > challengeTickInterval)
+        {
+            lastChallengeTick = Time::Now;
             ChallengeTick();
         }
         yield();
@@ -25,12 +31,13 @@ void Main()
 
 void RenderMenu()
 {
-    if (UI::MenuItem("TG - Random Block Picker", "", S_ShowWindow)) {
-        S_ShowWindow = !S_ShowWindow;
+    if (UI::MenuItem("TG - Random Block Picker", "", showWindow))
+    {
+        showWindow = !showWindow;
     }
 }
 
 void RenderInterface()
 {
-    RenderBlockListWindow();
+    RenderPickerWindow();
 }
