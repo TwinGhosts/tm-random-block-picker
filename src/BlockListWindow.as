@@ -61,6 +61,8 @@ void RenderControls()
     S_IncludeCustom = UI::Checkbox("Custom Blocks", S_IncludeCustom);
     UI::EndGroup();
 
+    RenderExtraFilters();
+
     UI::Separator();
 }
 
