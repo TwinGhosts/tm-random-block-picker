@@ -44,7 +44,8 @@ void RenderBlockTable()
         if (block.PageName.Length > 0) {
             UI::TextDisabled(block.PageName);
         }
-        if (block.Description.Length > 0) {
+        // Official blocks often use their name as description, so skip it then.
+        if (block.Description.Length > 0 && block.Description != block.Name) {
             UI::TextWrapped(block.Description);
         }
 
