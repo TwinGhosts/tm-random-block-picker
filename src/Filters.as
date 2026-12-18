@@ -124,7 +124,7 @@ string TagsToString(array<NameTag@>@ tags)
             enabled.InsertLast(tags[i].Keyword);
         }
     }
-    return string::Join(enabled, ",");
+    return JoinStrings(enabled, ",");
 }
 
 void TagsFromString(array<NameTag@>@ tags, const string &in saved)

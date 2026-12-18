@@ -24,7 +24,7 @@ void EnsureExcludedLoaded()
 
 void SaveExcluded()
 {
-    S_ExcludedBlocks = string::Join(g_Excluded, "|");
+    S_ExcludedBlocks = JoinStrings(g_Excluded, "|");
 }
 
 bool IsExcluded(const string &in articleName)

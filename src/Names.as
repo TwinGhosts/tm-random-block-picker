@@ -38,3 +38,16 @@ string PrettyBlockName(const string &in raw)
 bool CharIsUpper(uint8 c) { return c >= 0x41 && c <= 0x5A; }
 bool CharIsLower(uint8 c) { return c >= 0x61 && c <= 0x7A; }
 bool CharIsDigit(uint8 c) { return c >= 0x30 && c <= 0x39; }
+
+// Joins strings with a separator. Openplanet has no built-in join.
+string JoinStrings(const array<string> &in parts, const string &in separator)
+{
+    string result = "";
+    for (uint i = 0; i < parts.Length; i++) {
+        if (i > 0) {
+            result += separator;
+        }
+        result += parts[i];
+    }
+    return result;
+}
