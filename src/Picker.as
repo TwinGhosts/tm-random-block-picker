@@ -119,7 +119,7 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &in
         next++;
 
         string rawName = node.Article.Name;
-        if (taken.Find(rawName) >= 0) {
+        if (taken.Find(rawName) >= 0 || IsExcluded(rawName)) {
             continue;
         }
         // Check the name based filters first, so we don't load blocks we

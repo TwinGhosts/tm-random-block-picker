@@ -85,6 +85,7 @@ void RenderBlockTable()
     bool mouseMoved = mouse.x != g_LastMouse.x || mouse.y != g_LastMouse.y;
     g_LastMouse = mouse;
     bool clicked = UI::IsMouseClicked(UI::MouseButton::Left);
+    bool rightClicked = UI::IsMouseClicked(UI::MouseButton::Right);
 
     int flags = UI::TableFlags::RowBg | UI::TableFlags::BordersInnerH | UI::TableFlags::ScrollY;
     if (!UI::BeginTable("blocks", 3, flags)) {
@@ -103,7 +104,7 @@ void RenderBlockTable()
 
         // Hover uses the row's position from the previous frame, which is
         // where the mouse actually is on screen.
-        bool hovered = mouseInTable
+        bool hovered = mouseInTable && !g_ContextMenuOpen
             && mouse.y >= block.RowTop && mouse.y < block.RowBottom;
         if (hovered) {
             // Only follow the mouse when it moves, so it doesn't fight the
@@ -112,6 +113,9 @@ void RenderBlockTable()
                 g_Highlighted = index;
             }
             // Clicks on the buttons are handled by the buttons themselves.
+            if (rightClicked) {
+                OpenRowContextMenu(index);
+            }
             if (clicked && mouse.x < block.ActionLeft) {
                 SelectBlock(index);
             }
@@ -184,6 +188,7 @@ void RenderBlockTable()
     }
 
     UI::EndTable();
+    RenderRowContextMenu();
 }
 
 void RenderPreview(BlockEntry@ block)

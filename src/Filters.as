@@ -167,4 +167,6 @@ void RenderExtraFilters()
     RenderTagCheckboxes(g_ShapeTags);
     UI::TextDisabled("Surface (none ticked = all)");
     RenderTagCheckboxes(g_SurfaceTags);
+
+    RenderExcludedList();
 }
