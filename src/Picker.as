@@ -2,6 +2,20 @@ array<BlockEntry@> g_Blocks;
 string g_PickerError;
 bool g_Rolling = false;
 
+// Whether a new roll may start right now.
+bool CanRoll()
+{
+    return !g_Rolling;
+}
+
+// Starts a roll from the button or the hotkey.
+void RequestRoll()
+{
+    if (CanRoll()) {
+        startnew(RollAsync);
+    }
+}
+
 // Rolls in a coroutine so the window can show a spinner meanwhile.
 void RollAsync()
 {

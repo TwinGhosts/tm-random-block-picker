@@ -40,12 +40,12 @@ void RenderControls()
     UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
     // As tall as the two lines of options next to it.
     float rollHeight = UI::GetFrameHeight() * 2.0f + UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
-    UI::BeginDisabled(g_Rolling);
-    bool roll = UI::Button("Roll", vec2(140, rollHeight));
+    UI::BeginDisabled(!CanRoll());
+    bool roll = UI::Button("Roll (" + tostring(S_RollKey) + ")", vec2(140, rollHeight));
     UI::EndDisabled();
     UI::PopStyleColor(3);
     if (roll) {
-        startnew(RollAsync);
+        RequestRoll();
     }
 
     // Results on the top line, filters below it, both right of Roll.
@@ -132,6 +132,11 @@ void RenderBlockTable()
         float bottom = UI::GetCursorScreenPos().y;
 
         UI::TableNextColumn();
+        // Show which number key selects this row.
+        if (S_NumberKeysSelect && index < 9) {
+            UI::TextDisabled(tostring(index + 1));
+            UI::SameLine();
+        }
         UI::Text(block.Name);
         if (block.PageName.Length > 0) {
             UI::TextDisabled(block.PageName);
