@@ -18,14 +18,37 @@ class BlockEntry
     float RowBottom = 0;
     float ActionLeft = 0;
 
-    BlockEntry(CGameCtnBlockInfo@ info, const string &in articleName, const string &in displayName, CSystemFidFile@ fid, BlockKind kind)
+    // Set for items instead of Info. Node is the inventory entry, used to
+    // select items the same way clicking them in the inventory does.
+    CGameItemModel@ Item;
+    CGameCtnArticleNodeArticle@ Node;
+
+    BlockEntry(CGameCtnArticleNodeArticle@ node, BlockKind kind, CGameCtnBlockInfo@ info, CGameItemModel@ item)
     {
+        @Node = node;
         @Info = info;
-        ArticleName = articleName;
-        @Fid = fid;
+        @Item = item;
+        ArticleName = node.Article.Name;
+        @Fid = node.Article.CollectorFid;
         Kind = kind;
-        Name = PrettyBlockName(displayName.Length > 0 ? displayName : string(info.Name));
-        PageName = string(info.PageName);
+
+        string displayName = node.Article.NameOrDisplayName;
+        if (displayName.Length == 0) {
+            displayName = info !is null ? string(info.Name) : string(item.Name);
+        }
+        Name = PrettyBlockName(displayName);
+        PageName = info !is null ? string(info.PageName) : string(item.PageName);
+    }
+
+    bool get_IsItem() const
+    {
+        return Item !is null;
+    }
+
+    // The name the game uses for this block or item.
+    string get_ModelName() const
+    {
+        return Info !is null ? string(Info.Name) : string(Item.Name);
     }
 
     // Two letter label used while there is no preview image.

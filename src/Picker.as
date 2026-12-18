@@ -3,9 +3,6 @@ string g_PickerError;
 bool g_Rolling = false;
 // Position in the shuffled article list while picking.
 uint g_PickCursor = 0;
-// Debug counters for custom blocks that get dropped during a roll.
-int g_CustomNoBlock = 0;
-int g_CustomFiltered = 0;
 
 // Whether a new roll may start right now.
 bool CanRoll()
@@ -97,8 +94,9 @@ void PickRandomBlocks(int count)
     // Sort the shuffled articles by kind. Each row first picks one of the
     // ticked kinds evenly, then a block of that kind, so the few custom
     // blocks aren't drowned out by hundreds of official ones.
+    const int kindCount = int(BlockKind::OfficialItem) + 1;
     array<array<CGameCtnArticleNodeArticle@>@> buckets;
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < kindCount; k++) {
         buckets.InsertLast(array<CGameCtnArticleNodeArticle@>());
     }
     for (uint i = 0; i < articles.Length; i++) {
@@ -108,15 +106,11 @@ void PickRandomBlocks(int count)
         }
     }
 
-    trace("Roll pool: " + articles.Length + " articles, default " + buckets[0].Length + ", decoration " + buckets[1].Length + ", custom " + buckets[2].Length);
-    g_CustomNoBlock = 0;
-    g_CustomFiltered = 0;
-
     // First pass skips soft rejects like recently rolled blocks. If that
     // leaves rows empty, a second pass allows them after all.
     for (int pass = 0; pass < 2; pass++) {
         bool strict = pass == 0;
-        array<uint> cursors = {0, 0, 0};
+        array<uint> cursors(kindCount, 0);
         for (uint s = 0; s < slots.Length; s++) {
             if (slots[s] !is null) {
                 continue;
@@ -124,8 +118,6 @@ void PickRandomBlocks(int count)
             @slots[s] = TakeFromRandomKind(buckets, cursors, taken, strict);
         }
     }
-
-    trace("Custom blocks dropped: " + g_CustomNoBlock + " did not load as a block, " + g_CustomFiltered + " removed by filters");
 
     // Close the gaps when there weren't enough blocks to fill every row.
     for (uint s = 0; s < slots.Length; s++) {
@@ -199,25 +191,18 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, array<st
             continue;
         }
 
-        auto block = GetArticleBlock(node);
-        if (block is null) {
-            if (kind == BlockKind::Custom) {
-                g_CustomNoBlock++;
-                if (g_CustomNoBlock <= 3) {
-                    auto nod = node.Article.LoadedNod;
-                    trace("Custom article without block: " + rawName + " loaded nod: " + (nod is null ? "none" : (cast<CGameItemModel>(nod) !is null ? "item model" : "other")));
-                }
-            }
+        auto nod = GetArticleNod(node);
+        auto block = cast<CGameCtnBlockInfo>(nod);
+        auto item = cast<CGameItemModel>(nod);
+        if (block is null && item is null) {
             continue;
         }
-        if (!PassesExtraFilters(block, rawName)) {
-            if (kind == BlockKind::Custom) {
-                g_CustomFiltered++;
-            }
+        // Items only get the name based filters, the rest needs a block.
+        if (block !is null ? !PassesExtraFilters(block, rawName) : !PassesNameFilters(rawName)) {
             continue;
         }
         taken.InsertLast(rawName);
-        return BlockEntry(block, rawName, string(node.Article.NameOrDisplayName), node.Article.CollectorFid, kind);
+        return BlockEntry(node, kind, block, item);
     }
     return null;
 }

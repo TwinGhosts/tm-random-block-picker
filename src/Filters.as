@@ -89,6 +89,21 @@ bool IsEffectBlock(CGameCtnBlockInfo@ info, const string &in name)
     return info.CharPhySpecialProperty !is null || IsEffectName(name);
 }
 
+// Filters that only need the name, used for items which have no block data.
+bool PassesNameFilters(const string &in name)
+{
+    if (S_SkipCheckpoints && name.Contains("Checkpoint")) {
+        return false;
+    }
+    if (S_SkipEffects && IsEffectName(name)) {
+        return false;
+    }
+    if (S_SkipPenalty && name.Contains("Penalty")) {
+        return false;
+    }
+    return MatchesTags(g_ShapeTags, name) && MatchesTags(g_SurfaceTags, name);
+}
+
 bool PassesExtraFilters(CGameCtnBlockInfo@ info, const string &in name)
 {
     auto waypoint = info.WaypointType;
