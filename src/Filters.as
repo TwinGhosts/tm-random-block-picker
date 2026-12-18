@@ -68,9 +68,25 @@ bool MatchesTags(array<NameTag@>@ tags, const string &in name)
     return !anyEnabled;
 }
 
+[Setting category="Filters" name="Effect block chance (%)" min=0 max=100 description="How often an effect block is kept when one comes up. 100 treats them like any other block."]
+int S_EffectChance = 25;
+
+const array<string> EFFECT_WORDS = {"Special", "Turbo", "Boost", "Reset", "NoEngine", "NoSteering", "SlowMotion", "Fragile", "Cruise", "NoBrake"};
+
+// Effect blocks recognised by name, so we can weigh them before loading.
+bool IsEffectName(const string &in name)
+{
+    for (uint i = 0; i < EFFECT_WORDS.Length; i++) {
+        if (name.Contains(EFFECT_WORDS[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool IsEffectBlock(CGameCtnBlockInfo@ info, const string &in name)
 {
-    return info.CharPhySpecialProperty !is null || name.Contains("Special");
+    return info.CharPhySpecialProperty !is null || IsEffectName(name);
 }
 
 bool PassesExtraFilters(CGameCtnBlockInfo@ info, const string &in name)
@@ -167,6 +183,9 @@ void RenderExtraFilters()
     RenderTagCheckboxes(g_ShapeTags);
     UI::TextDisabled("Surface (none ticked = all)");
     RenderTagCheckboxes(g_SurfaceTags);
+
+    UI::SetNextItemWidth(120);
+    S_EffectChance = UI::SliderInt("Effect block chance (%)", S_EffectChance, 0, 100);
 
     UI::SetNextItemWidth(120);
     S_NoRepeatRolls = UI::SliderInt("No repeats for this many rolls", S_NoRepeatRolls, 0, 10);

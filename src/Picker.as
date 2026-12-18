@@ -134,6 +134,10 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &in
         if (strict && !IsSeedFixed() && WasRolledRecently(rawName)) {
             continue;
         }
+        // Effect blocks only make it through some of the time.
+        if (strict && IsEffectName(rawName) && g_Rng.NextInt(100) >= S_EffectChance) {
+            continue;
+        }
         // Check the name based filters first, so we don't load blocks we
         // won't show.
         BlockKind kind = GetArticleKind(node);
