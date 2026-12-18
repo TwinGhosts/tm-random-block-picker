@@ -113,6 +113,12 @@ void RenderBlockTable()
         bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
 
         UI::TableNextColumn();
+        // Center the button using the row height from the last frame.
+        float rowHeight = block.RowBottom - block.RowTop;
+        float offset = (rowHeight - UI::GetFrameHeight()) / 2.0f;
+        if (offset > 0) {
+            UI::SetCursorPosY(UI::GetCursorPos().y + offset);
+        }
         if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(72, 0))) {
             SelectBlock(index);
         }
@@ -130,7 +136,8 @@ void RenderPreview(BlockEntry@ block)
 {
     vec2 size = vec2(float(S_PreviewSize), float(S_PreviewSize));
     if (block.Preview !is null) {
-        UI::Image(block.Preview, size);
+        // Game icons are stored bottom row first, so flip them upright.
+        UI::Image(block.Preview, size, vec2(0, 1), vec2(1, 0));
         return;
     }
 
