@@ -91,16 +91,30 @@ void PickRandomBlocks(int count)
         @articles[j] = tmp;
     }
 
+    // Sort the shuffled articles by kind. Each row first picks one of the
+    // ticked kinds evenly, then a block of that kind, so the few custom
+    // blocks aren't drowned out by hundreds of official ones.
+    array<array<CGameCtnArticleNodeArticle@>@> buckets;
+    for (int k = 0; k < 3; k++) {
+        buckets.InsertLast(array<CGameCtnArticleNodeArticle@>());
+    }
+    for (uint i = 0; i < articles.Length; i++) {
+        BlockKind kind = GetArticleKind(articles[i]);
+        if (IsKindEnabled(kind)) {
+            buckets[int(kind)].InsertLast(articles[i]);
+        }
+    }
+
     // First pass skips soft rejects like recently rolled blocks. If that
     // leaves rows empty, a second pass allows them after all.
     for (int pass = 0; pass < 2; pass++) {
         bool strict = pass == 0;
-        g_PickCursor = 0;
+        array<uint> cursors = {0, 0, 0};
         for (uint s = 0; s < slots.Length; s++) {
             if (slots[s] !is null) {
                 continue;
             }
-            @slots[s] = TakeNextBlock(articles, taken, strict);
+            @slots[s] = TakeFromRandomKind(buckets, cursors, taken, strict);
         }
     }
 
@@ -120,6 +134,30 @@ void PickRandomBlocks(int count)
     ChallengeOnRolled();
     ResetSelection();
     startnew(LoadPreviewsAsync);
+}
+
+// Picks one of the kinds that still has blocks left, evenly, and takes the
+// next block from it. Kinds that run dry are dropped and another is tried.
+BlockEntry@ TakeFromRandomKind(array<array<CGameCtnArticleNodeArticle@>@>@ buckets, array<uint>@ cursors, array<string>@ taken, bool strict)
+{
+    array<int> kinds;
+    for (int k = 0; k < int(buckets.Length); k++) {
+        if (cursors[k] < buckets[k].Length) {
+            kinds.InsertLast(k);
+        }
+    }
+    while (kinds.Length > 0) {
+        int pick = g_Rng.NextInt(int(kinds.Length));
+        int k = kinds[pick];
+        g_PickCursor = cursors[k];
+        auto block = TakeNextBlock(buckets[k], taken, strict);
+        cursors[k] = g_PickCursor;
+        if (block !is null) {
+            return block;
+        }
+        kinds.RemoveAt(uint(pick));
+    }
+    return null;
 }
 
 // Walks the shuffled articles from g_PickCursor and returns the first block that
