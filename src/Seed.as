@@ -1,23 +1,17 @@
-// Seeded random numbers, so the same seed gives the same roll for anyone
-// with the same inventory and filters.
-
 [Setting hidden]
 bool S_UseSeed = false;
 
 [Setting hidden]
 string S_SeedText = "";
 
-// Seed of the last roll, shown so it can be shared.
 string g_LastSeed = "";
 
-// Small xorshift generator. Not for security, just repeatable dice.
 class Rng
 {
     uint State = 1;
 
     void SetSeed(const string &in text)
     {
-        // FNV-1a hash of the text, so words work as seeds too.
         uint hash = 2166136261;
         for (int i = 0; i < int(text.Length); i++) {
             hash ^= uint(text[i]);
@@ -36,7 +30,6 @@ class Rng
         return x;
     }
 
-    // 0 up to but not including `max`.
     int NextInt(int max)
     {
         if (max <= 0) {
@@ -48,7 +41,6 @@ class Rng
 
 Rng g_Rng;
 
-// Seeds g_Rng for a new roll, from the player's seed or a fresh one.
 void SeedForRoll()
 {
     if (S_UseSeed && S_SeedText.Length > 0) {
@@ -59,8 +51,6 @@ void SeedForRoll()
     g_Rng.SetSeed(g_LastSeed);
 }
 
-// A fixed seed should give the same roll every time, so history based
-// rules that change between rolls are skipped.
 bool IsSeedFixed()
 {
     return S_UseSeed && S_SeedText.Length > 0;

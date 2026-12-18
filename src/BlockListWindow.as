@@ -8,7 +8,6 @@ void RenderBlockListWindow()
     if (UI::Begin("Random Block Picker", S_ShowWindow)) {
         RenderControls();
 
-        // Extra options live in their own tabs so the results stay roomy.
         if (UI::BeginTabBar("PickerTabs")) {
             if (UI::BeginTabItem("Results")) {
                 RenderResultsTab();
@@ -46,7 +45,6 @@ void RenderResultsTab()
     }
 }
 
-// Big spinner in the middle of the content area while rolling.
 void RenderContentSpinner()
 {
     const float size = 48;
@@ -56,14 +54,11 @@ void RenderContentSpinner()
     Spinner(size);
 }
 
-// Roll button, result count and the block type filters.
 void RenderControls()
 {
-    // Big green Roll button.
     UI::PushStyleColor(UI::Col::Button, vec4(0.16f, 0.62f, 0.28f, 1.0f));
     UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.20f, 0.74f, 0.34f, 1.0f));
     UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
-    // As tall as the two lines of options next to it.
     float rollHeight = UI::GetFrameHeight() * 2.0f + UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
     UI::BeginDisabled(!CanRoll());
     bool roll = UI::Button("Roll (" + tostring(S_RollKey) + ")", vec2(140, rollHeight));
@@ -73,7 +68,6 @@ void RenderControls()
         RequestRoll();
     }
 
-    // Results on the top line, filters below it, both right of Roll.
     UI::SameLine();
     UI::BeginGroup();
     UI::SetNextItemWidth(100);
@@ -101,7 +95,6 @@ void RenderBlockTable()
     HandleKeyboardNavigation();
     HandleControllerNavigation();
 
-    // Horizontal extent of the table on screen, for mouse hover checks.
     vec2 tableMin = UI::GetCursorScreenPos();
     vec2 tableMax = tableMin + UI::GetContentRegionAvail();
     vec2 mouse = UI::GetMousePos();
@@ -127,17 +120,12 @@ void RenderBlockTable()
         UI::PushID(index);
         UI::TableNextRow();
 
-        // Hover uses the row's position from the previous frame, which is
-        // where the mouse actually is on screen.
         bool hovered = mouseInTable && !g_ContextMenuOpen
             && mouse.y >= block.RowTop && mouse.y < block.RowBottom;
         if (hovered) {
-            // Only follow the mouse when it moves, so it doesn't fight the
-            // arrow keys or controller.
             if (mouseMoved) {
                 g_Highlighted = index;
             }
-            // Clicks on the buttons are handled by the buttons themselves.
             if (rightClicked) {
                 OpenRowContextMenu(index);
             }
@@ -162,7 +150,6 @@ void RenderBlockTable()
         float bottom = UI::GetCursorScreenPos().y;
 
         UI::TableNextColumn();
-        // Show which number key selects this row.
         if (S_NumberKeysSelect && index < 9) {
             UI::TextDisabled(tostring(index + 1));
             UI::SameLine();
@@ -175,9 +162,6 @@ void RenderBlockTable()
         bottom = Math::Max(bottom, UI::GetCursorScreenPos().y);
 
         UI::TableNextColumn();
-        // Center the button vertically against the preview and text we just
-        // drew, and keep it right aligned in its cell. Screen coordinates
-        // keep this correct when the table is scrolled.
         const float buttonWidth = 72;
         vec2 cell = UI::GetCursorScreenPos();
         float contentHeight = bottom - top - UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
@@ -187,9 +171,6 @@ void RenderBlockTable()
         float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - pinWidth - spacing - buttonWidth - 12);
         UI::SetCursorScreenPos(vec2(cell.x + offsetX, top + offsetY));
 
-        // Pin keeps this block when rolling again.
-        // Read the state once: the click flips it, and the color pop must
-        // match the push.
         bool pinned = block.Pinned;
         if (pinned) {
             UI::PushStyleColor(UI::Col::Button, vec4(0.85f, 0.60f, 0.15f, 1.0f));
@@ -224,12 +205,10 @@ void RenderPreview(BlockEntry@ block)
 {
     vec2 size = vec2(float(S_PreviewSize), float(S_PreviewSize));
     if (block.Preview !is null) {
-        // Game icons are stored bottom row first, so flip them upright.
         UI::Image(block.Preview, size, vec2(0, 1), vec2(1, 0));
         return;
     }
 
-    // Spinner while the icon loads, letters when the block has none.
     if (!block.IconLoaded) {
         Spinner(size.x);
         return;

@@ -1,5 +1,3 @@
-// Collects the block articles from the map editor inventory, so we only
-// pick blocks the player can actually place.
 void CollectInventoryArticles(CGameCtnArticleNode@ node, array<CGameCtnArticleNodeArticle@>@ result)
 {
     if (node is null) {
@@ -23,7 +21,6 @@ void CollectInventoryArticles(CGameCtnArticleNode@ node, array<CGameCtnArticleNo
     }
 }
 
-// Checks the file name, so we can sort articles without loading them.
 bool ArticleFileEndsWith(CGameCtnArticle@ article, const string &in suffix)
 {
     auto fid = article.CollectorFid;
@@ -57,7 +54,6 @@ array<CGameCtnArticleNodeArticle@> GetInventoryArticles(CGameEditorPluginMapMapT
     return result;
 }
 
-// Loads the block or item model behind an inventory article.
 CMwNod@ GetArticleNod(CGameCtnArticleNodeArticle@ node)
 {
     auto nod = node.Article.LoadedNod;
@@ -67,8 +63,6 @@ CMwNod@ GetArticleNod(CGameCtnArticleNodeArticle@ node)
     return nod;
 }
 
-// Returns the block behind an inventory article, or null for items,
-// macroblocks and anything else that is not a block.
 CGameCtnBlockInfo@ GetArticleBlock(CGameCtnArticleNodeArticle@ node)
 {
     return cast<CGameCtnBlockInfo>(GetArticleNod(node));

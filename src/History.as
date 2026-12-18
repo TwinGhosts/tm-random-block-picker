@@ -1,6 +1,3 @@
-// Remembers the blocks of the last few rolls, so they don't come back
-// right away.
-
 [Setting category="General" name="No repeats for this many rolls" min=0 max=10 description="0 turns it off. Repeats are still used when there aren't enough other blocks."]
 int S_NoRepeatRolls = 3;
 

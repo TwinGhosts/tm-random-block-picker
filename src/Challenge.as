@@ -1,6 +1,3 @@
-// Challenge mode: after a roll you have to select one of the results and
-// place it in the map before you can roll again.
-
 [Setting hidden]
 bool S_ChallengeMode = false;
 
@@ -8,8 +5,6 @@ bool S_ChallengeMode = false;
 int S_ChallengePlaced = 0;
 
 bool g_ChallengeWaiting = false;
-// Name of the selected block we wait for, and how many were in the map
-// when it was selected.
 string g_ChallengeTarget = "";
 int g_ChallengeBaseline = 0;
 
@@ -32,7 +27,6 @@ int CountPlacedBlocks(const string &in infoName)
             count++;
         }
     }
-    // Items placed in the map count too.
     for (uint i = 0; i < map.AnchoredObjects.Length; i++) {
         auto model = map.AnchoredObjects[i].ItemModel;
         if (model !is null && string(model.Name) == infoName) {
@@ -57,7 +51,6 @@ void ChallengeOnSelected(BlockEntry@ block)
     g_ChallengeBaseline = CountPlacedBlocks(g_ChallengeTarget);
 }
 
-// Called a few times a second from Main to spot the placed block.
 void ChallengeTick()
 {
     if (!IsChallengeLocked() || g_ChallengeTarget.Length == 0) {

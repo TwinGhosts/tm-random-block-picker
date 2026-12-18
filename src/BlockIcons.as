@@ -1,26 +1,16 @@
-// Loads the inventory icon of a block from its .Gbx file.
-//
-// Every block file has its icon in the Gbx header (chunk 0x2E001004), either
-// as a WebP image or as raw RGBA pixels. Official blocks live inside the game
-// packs, so we first ask Openplanet to extract them to OpenplanetNext/Extract.
-// This is the same approach Editor++ uses for its favorites panel.
-
 const uint ICON_CHUNK_ID = 0x2E001004;
 
-// Bumped on every reroll so icon loads from an older pick are dropped.
 uint g_IconGeneration = 0;
 
 void LoadPreviewsAsync()
 {
     uint generation = ++g_IconGeneration;
-    // Copy the list so a reroll can't change it while we load.
     array<BlockEntry@> blocks = g_Blocks;
     for (uint i = 0; i < blocks.Length; i++) {
         if (generation != g_IconGeneration) {
             return;
         }
         auto block = blocks[i];
-        // Pinned blocks kept from an earlier roll already have their icon.
         if (block.IconLoaded) {
             continue;
         }
@@ -63,16 +53,11 @@ UI::Texture@ LoadBlockIcon(CSystemFidFile@ fid)
     return tex;
 }
 
-// Returns a path on disk we can open for this fid, extracting it from the
-// game packs first when needed.
 string GetReadablePath(CSystemFidFile@ fid)
 {
     string fullName = fid.FullFileName;
     string fileName = fid.FileName;
 
-    // Custom blocks show up under a generated fake folder with a
-    // "_CustomBlock" suffix. The real file sits in the user's Trackmania
-    // folder, under Blocks or Items.
     if (fullName.EndsWith("_CustomBlock")) {
         return FindCustomBlockFile(fullName);
     }
@@ -81,8 +66,6 @@ string GetReadablePath(CSystemFidFile@ fid)
         return fullName;
     }
 
-    // Official blocks: extract from the game packs to OpenplanetNext/Extract,
-    // keeping the folder layout below GameData.
     string extracted = GetExtractPath(fid);
     string onDisk = FindExtractedCopy(extracted, fileName);
     if (onDisk.Length == 0) {
@@ -93,7 +76,6 @@ string GetReadablePath(CSystemFidFile@ fid)
         return onDisk;
     }
 
-    // The layout guess was wrong, so look for the file by name.
     string found = FindExtractedFile(fileName);
     if (found.Length == 0) {
         string folderName = fid.ParentFolder is null ? "none" : string(fid.ParentFolder.FullDirName);
@@ -102,8 +84,6 @@ string GetReadablePath(CSystemFidFile@ fid)
     return found;
 }
 
-// Official block files report "<virtual>" as their full name, so we rebuild
-// the path by walking up the parent folders until we reach GameData.
 string GetExtractPath(CSystemFidFile@ fid)
 {
     string rel = fid.FileName;
@@ -119,7 +99,6 @@ string GetExtractPath(CSystemFidFile@ fid)
         @folder = folder.ParentFolder;
     }
 
-    // No GameData folder above it, so fall back on the full name.
     string normalized = string(fid.FullFileName).Replace("\\", "/");
     int ix = normalized.IndexOf("GameData/");
     if (ix < 0) {
@@ -128,9 +107,6 @@ string GetExtractPath(CSystemFidFile@ fid)
     return IO::FromDataFolder("Extract/" + normalized.SubStr(ix));
 }
 
-// Fids::Extract does not always write to the path we expect. For official
-// blocks it makes an empty folder named after the file and writes the file
-// next to it with the name doubled, e.g. "X.EDClassic.GbxX.EDClassic.Gbx".
 string FindExtractedCopy(const string &in expected, const string &in fileName)
 {
     if (expected.Length == 0) {
@@ -172,8 +148,6 @@ string FindCustomBlockFile(const string &in fullName)
     string path = fullName.Replace("/", "\\");
     path = path.SubStr(0, path.Length - 12);
 
-    // Everything after "UserDrive\" is relative to the user's Trackmania
-    // folder, sometimes with an extra "Stadium\" in front.
     int ix = path.IndexOf("UserDrive\\");
     if (ix < 0) {
         return "";
@@ -197,8 +171,6 @@ string FindCustomBlockFile(const string &in fullName)
     return "";
 }
 
-// Reads the Gbx header and returns the icon as an image file in memory
-// (WebP as stored, raw pixels converted to TGA), or null if there is none.
 MemoryBuffer@ ReadIconImage(MemoryBuffer@ buf)
 {
     buf.Seek(0);
@@ -209,8 +181,8 @@ MemoryBuffer@ ReadIconImage(MemoryBuffer@ buf)
     if (version < 6) {
         return null;
     }
-    buf.Seek(4, 1); // format bytes, e.g. "BUCR"
-    buf.ReadUInt32(); // main class id
+    buf.Seek(4, 1);
+    buf.ReadUInt32();
 
     uint userDataSize = buf.ReadUInt32();
     if (userDataSize == 0) {
@@ -218,7 +190,6 @@ MemoryBuffer@ ReadIconImage(MemoryBuffer@ buf)
     }
     uint chunkCount = buf.ReadUInt32();
 
-    // The chunk table comes first, then the chunk data in the same order.
     array<uint> ids;
     array<uint> sizes;
     for (uint i = 0; i < chunkCount; i++) {
@@ -244,7 +215,7 @@ MemoryBuffer@ ParseIconChunk(MemoryBuffer@ buf)
     bool isWebp = (rawWidth & 0x8000) != 0 && (rawHeight & 0x8000) != 0;
 
     if (isWebp) {
-        buf.ReadUInt16(); // icon version
+        buf.ReadUInt16();
         uint length = buf.ReadUInt32();
         return buf.ReadBuffer(length);
     }
@@ -255,21 +226,19 @@ MemoryBuffer@ ParseIconChunk(MemoryBuffer@ buf)
     return RgbaToTga(buf, width, height);
 }
 
-// Wraps raw RGBA pixels in a TGA file, which
-// UI::LoadTexture can read.
 MemoryBuffer@ RgbaToTga(MemoryBuffer@ buf, uint width, uint height)
 {
     MemoryBuffer@ tga = MemoryBuffer();
-    tga.Write(uint8(0));  // id length
-    tga.Write(uint8(0));  // no color map
-    tga.Write(uint8(2));  // uncompressed true color
-    tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0)); // color map spec
-    tga.Write(uint16(0)); // x origin
-    tga.Write(uint16(0)); // y origin
+    tga.Write(uint8(0));
+    tga.Write(uint8(0));
+    tga.Write(uint8(2));
+    tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0)); tga.Write(uint8(0));
+    tga.Write(uint16(0));
+    tga.Write(uint16(0));
     tga.Write(uint16(width));
     tga.Write(uint16(height));
-    tga.Write(uint8(32)); // bits per pixel
-    tga.Write(uint8(0x28)); // 8 alpha bits, top left origin, so it is flipped like the WebP icons
+    tga.Write(uint8(32));
+    tga.Write(uint8(0x28));
 
     uint pixels = width * height;
     for (uint i = 0; i < pixels; i++) {

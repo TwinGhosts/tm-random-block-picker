@@ -1,7 +1,3 @@
-// Extra filters beyond default/decoration/custom. Shape and surface are
-// matched on the block's name, since official block names follow a fixed
-// pattern like "RoadDirtCurve2" or "PlatformIceSlope2Base".
-
 [Setting category="Filters" name="Skip effect blocks"]
 bool S_SkipEffects = false;
 
@@ -14,7 +10,6 @@ bool S_SkipStartFinish = false;
 [Setting category="Filters" name="Skip penalty blocks"]
 bool S_SkipPenalty = false;
 
-// Shapes and surfaces: when none are ticked, everything is allowed.
 class NameTag
 {
     string Label;
@@ -52,7 +47,6 @@ array<NameTag@> g_SurfaceTags = {
     NameTag("Sausage", "Bump")
 };
 
-// True when no tag is ticked, or the name matches one of the ticked tags.
 bool MatchesTags(array<NameTag@>@ tags, const string &in name)
 {
     bool anyEnabled = false;
@@ -73,7 +67,6 @@ int S_EffectChance = 25;
 
 const array<string> EFFECT_WORDS = {"Special", "Turbo", "Boost", "Reset", "NoEngine", "NoSteering", "SlowMotion", "Fragile", "Cruise", "NoBrake"};
 
-// Effect blocks recognised by name, so we can weigh them before loading.
 bool IsEffectName(const string &in name)
 {
     for (uint i = 0; i < EFFECT_WORDS.Length; i++) {
@@ -89,7 +82,6 @@ bool IsEffectBlock(CGameCtnBlockInfo@ info, const string &in name)
     return info.CharPhySpecialProperty !is null || IsEffectName(name);
 }
 
-// Filters that only need the name, used for items which have no block data.
 bool PassesNameFilters(const string &in name)
 {
     if (S_SkipCheckpoints && name.Contains("Checkpoint")) {
@@ -124,7 +116,6 @@ bool PassesExtraFilters(CGameCtnBlockInfo@ info, const string &in name)
     return MatchesTags(g_ShapeTags, name) && MatchesTags(g_SurfaceTags, name);
 }
 
-// Ticked shapes and surfaces are saved as a comma separated keyword list.
 [Setting hidden]
 string S_ShapeTagsSaved = "";
 
@@ -180,7 +171,6 @@ void RenderTagCheckboxes(array<NameTag@>@ tags)
     }
 }
 
-// Filters tab: what kinds of blocks may come up.
 void RenderFiltersTab()
 {
     UI::TextDisabled("Skip");
@@ -199,7 +189,6 @@ void RenderFiltersTab()
     RenderTagCheckboxes(g_SurfaceTags);
 }
 
-// Roll options tab: how rolling behaves.
 void RenderRollOptionsTab()
 {
     UI::SetNextItemWidth(140);

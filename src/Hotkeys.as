@@ -1,6 +1,3 @@
-// Keyboard shortcuts that work from the editor view, without clicking
-// the picker window.
-
 [Setting category="Hotkeys" name="Roll hotkey"]
 VirtualKey S_RollKey = VirtualKey::F6;
 
@@ -12,7 +9,6 @@ UI::InputBlocking OnKeyPress(bool down, VirtualKey key)
     if (!down || GetPluginMap() is null) {
         return UI::InputBlocking::DoNothing;
     }
-    // Leave keys alone while the player is typing in a text box.
     if (UI::WantCaptureKeyboard()) {
         return UI::InputBlocking::DoNothing;
     }
@@ -33,8 +29,6 @@ UI::InputBlocking OnKeyPress(bool down, VirtualKey key)
     return UI::InputBlocking::DoNothing;
 }
 
-// 0 for the 1 key, up to 8 for the 9 key, on the top row or the numpad.
-// -1 for any other key.
 int NumberKeyIndex(VirtualKey key)
 {
     int k = int(key);

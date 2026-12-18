@@ -1,10 +1,7 @@
-// Which row is highlighted (mouse, arrow keys or controller) and which
-// block was last selected for placing.
 int g_Highlighted = -1;
 int g_Selected = -1;
 bool g_ScrollToHighlight = false;
 
-// Controller button states from the previous frame, to catch new presses.
 bool g_PadUpWasDown = false;
 bool g_PadDownWasDown = false;
 bool g_PadAWasDown = false;
@@ -29,7 +26,6 @@ void MoveHighlight(int delta)
     g_ScrollToHighlight = true;
 }
 
-// Makes the block the editor's current block, ready to place.
 void SelectBlock(int index)
 {
     if (index < 0 || index >= int(g_Blocks.Length)) {
@@ -41,8 +37,6 @@ void SelectBlock(int index)
     }
     auto block = g_Blocks[index];
     if (block.IsItem) {
-        // Items have no cursor model to set, so pick them the way clicking
-        // them in the inventory does.
         pmt.PlaceMode = CGameEditorPluginMap::EPlaceMode::Item;
         if (pmt.Inventory !is null) {
             pmt.Inventory.SelectArticle(block.Node);
@@ -56,7 +50,6 @@ void SelectBlock(int index)
     ChallengeOnSelected(g_Blocks[index]);
 }
 
-// Arrow keys and Enter, while the window has focus.
 void HandleKeyboardNavigation()
 {
     if (!UI::IsWindowFocused(UI::FocusedFlags::RootAndChildWindows)) {
@@ -73,8 +66,6 @@ void HandleKeyboardNavigation()
     }
 }
 
-// D-pad up and down move the highlight, A selects. Only while the window
-// has focus, so the controller still drives the editor otherwise.
 void HandleControllerNavigation()
 {
     bool focused = UI::IsWindowFocused(UI::FocusedFlags::RootAndChildWindows);

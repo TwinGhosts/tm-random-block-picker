@@ -1,6 +1,3 @@
-// Blocks the player never wants to roll again, saved between sessions as
-// inventory names separated by "|".
-
 [Setting hidden]
 string S_ExcludedBlocks = "";
 
@@ -59,7 +56,6 @@ void ClearExcluded()
     SaveExcluded();
 }
 
-// Removes a row from the current results and bans it from future rolls.
 void ExcludeRow(int index)
 {
     if (index < 0 || index >= int(g_Blocks.Length)) {
@@ -78,7 +74,6 @@ void ExcludeRow(int index)
     }
 }
 
-// Excluded tab: every excluded block with a button to bring it back.
 void RenderExcludedTab()
 {
     EnsureExcludedLoaded();
@@ -88,7 +83,6 @@ void RenderExcludedTab()
         if (UI::Button("Clear all")) {
             ClearExcluded();
         }
-        // Iterate on a copy, since a click removes an entry.
         array<string> names = g_Excluded;
         for (uint i = 0; i < names.Length; i++) {
             UI::PushID("ex" + i);
@@ -102,14 +96,10 @@ void RenderExcludedTab()
     }
 }
 
-// Right click menu for a result row.
 int g_ContextRow = -1;
 bool g_ContextMenuPending = false;
-// True while the menu is open, so clicks in it don't also hit the rows.
 bool g_ContextMenuOpen = false;
 
-// Called from inside the table, where the ID stack differs, so the popup is
-// opened later from RenderRowContextMenu.
 void OpenRowContextMenu(int index)
 {
     g_ContextRow = index;

@@ -1,12 +1,9 @@
-// What sort of block an inventory article is, used by the filters.
 enum BlockKind
 {
     Default,
     Decoration,
     Custom,
-    // Custom and club items from the Items inventory.
     CustomItem,
-    // Official items are never rolled.
     OfficialItem
 }
 
@@ -32,7 +29,6 @@ bool IsKindEnabled(BlockKind kind)
     return S_IncludeDefault;
 }
 
-// Works out the kind without loading the block, so filtering stays fast.
 BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
 {
     auto fid = node.Article.CollectorFid;
@@ -41,8 +37,6 @@ BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
     }
     if (fid !is null) {
         string fullName = fid.FullFileName;
-        // Custom blocks get a generated "_CustomBlock" file name, and any
-        // block loaded from the user's own folders is custom too.
         if (fullName.EndsWith("_CustomBlock")) {
             return BlockKind::Custom;
         }
@@ -51,7 +45,6 @@ BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
         }
     }
 
-    // Official decoration blocks sit in an inventory folder named Deco...
     auto parent = node.ParentNode;
     while (parent !is null) {
         if (string(parent.Name).ToLower().StartsWith("deco")) {
@@ -60,15 +53,12 @@ BlockKind GetArticleKind(CGameCtnArticleNodeArticle@ node)
         @parent = parent.ParentNode;
     }
 
-    // ...and their names start with Deco as well.
     if (string(node.Article.Name).ToLower().StartsWith("deco")) {
         return BlockKind::Decoration;
     }
     return BlockKind::Default;
 }
 
-// Official items live in the "Official" folder of the Items inventory and
-// come from the game packs. Club and custom items are everything else.
 bool IsOfficialItem(CGameCtnArticleNodeArticle@ node)
 {
     auto fid = node.Article.CollectorFid;
