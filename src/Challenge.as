@@ -32,6 +32,13 @@ int CountPlacedBlocks(const string &in infoName)
             count++;
         }
     }
+    // Items placed in the map count too.
+    for (uint i = 0; i < map.AnchoredObjects.Length; i++) {
+        auto model = map.AnchoredObjects[i].ItemModel;
+        if (model !is null && string(model.Name) == infoName) {
+            count++;
+        }
+    }
     return count;
 }
 
@@ -43,10 +50,10 @@ void ChallengeOnRolled()
 
 void ChallengeOnSelected(BlockEntry@ block)
 {
-    if (!IsChallengeLocked() || block is null || block.Info is null) {
+    if (!IsChallengeLocked() || block is null) {
         return;
     }
-    g_ChallengeTarget = block.Info.Name;
+    g_ChallengeTarget = block.ModelName;
     g_ChallengeBaseline = CountPlacedBlocks(g_ChallengeTarget);
 }
 

@@ -39,8 +39,18 @@ void SelectBlock(int index)
     if (pmt is null) {
         return;
     }
-    pmt.PlaceMode = CGameEditorPluginMap::EPlaceMode::Block;
-    @pmt.CursorBlockModel = g_Blocks[index].Info;
+    auto block = g_Blocks[index];
+    if (block.IsItem) {
+        // Items have no cursor model to set, so pick them the way clicking
+        // them in the inventory does.
+        pmt.PlaceMode = CGameEditorPluginMap::EPlaceMode::Item;
+        if (pmt.Inventory !is null) {
+            pmt.Inventory.SelectArticle(block.Node);
+        }
+    } else {
+        pmt.PlaceMode = CGameEditorPluginMap::EPlaceMode::Block;
+        @pmt.CursorBlockModel = block.Info;
+    }
     g_Selected = index;
     g_Highlighted = index;
     ChallengeOnSelected(g_Blocks[index]);
