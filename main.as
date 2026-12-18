@@ -9,7 +9,7 @@ void Main()
         if (inEditor && !wasInEditor) {
             // Give the editor a moment to build its inventory.
             sleep(1000);
-            PickRandomBlocks(S_BlockCount);
+            RollAsync();
         }
         wasInEditor = inEditor;
         yield();

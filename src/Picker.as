@@ -1,5 +1,23 @@
 array<BlockEntry@> g_Blocks;
 string g_PickerError;
+bool g_Rolling = false;
+
+// Rolls in a coroutine so the window can show a spinner meanwhile.
+void RollAsync()
+{
+    if (g_Rolling) {
+        return;
+    }
+    g_Rolling = true;
+    uint64 start = Time::Now;
+    yield();
+    PickRandomBlocks(S_BlockCount);
+    // Keep the spinner up briefly so a fast roll still feels like one.
+    while (Time::Now - start < 300) {
+        yield();
+    }
+    g_Rolling = false;
+}
 
 CGameEditorPluginMapMapType@ GetPluginMap()
 {
