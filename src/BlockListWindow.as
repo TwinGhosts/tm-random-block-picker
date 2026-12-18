@@ -62,8 +62,8 @@ void RenderPreview(BlockEntry@ block)
         return;
     }
 
-    // Placeholder until block icons are loaded.
+    // Placeholder while the icon loads, or when the block has none.
     UI::BeginDisabled();
-    UI::Button(block.Initials, size);
+    UI::Button(block.IconLoaded ? block.Initials : "...", size);
     UI::EndDisabled();
 }
