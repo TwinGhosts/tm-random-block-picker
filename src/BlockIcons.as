@@ -251,7 +251,7 @@ MemoryBuffer@ ParseIconChunk(MemoryBuffer@ buf)
     return RgbaToTga(buf, width, height);
 }
 
-// Wraps raw RGBA pixels (stored bottom row first) in a TGA file, which
+// Wraps raw RGBA pixels in a TGA file, which
 // UI::LoadTexture can read.
 MemoryBuffer@ RgbaToTga(MemoryBuffer@ buf, uint width, uint height)
 {
@@ -265,7 +265,7 @@ MemoryBuffer@ RgbaToTga(MemoryBuffer@ buf, uint width, uint height)
     tga.Write(uint16(width));
     tga.Write(uint16(height));
     tga.Write(uint8(32)); // bits per pixel
-    tga.Write(uint8(8));  // 8 alpha bits, bottom left origin
+    tga.Write(uint8(0x28)); // 8 alpha bits, top left origin, so it is flipped like the WebP icons
 
     uint pixels = width * height;
     for (uint i = 0; i < pixels; i++) {
