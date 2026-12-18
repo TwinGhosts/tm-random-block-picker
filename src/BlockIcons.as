@@ -48,6 +48,7 @@ UI::Texture@ LoadBlockIcon(CSystemFidFile@ fid)
 
     MemoryBuffer@ image = ReadIconImage(buf);
     if (image is null) {
+        trace("No icon in the header of " + path);
         return null;
     }
 
@@ -63,32 +64,93 @@ UI::Texture@ LoadBlockIcon(CSystemFidFile@ fid)
 string GetReadablePath(CSystemFidFile@ fid)
 {
     string fullName = fid.FullFileName;
+    string fileName = fid.FileName;
 
-    // Custom blocks show up under a generated fake folder, but the real
-    // file sits in the user's Blocks folder.
-    const string customPrefix = "<fake>\\MemoryTemp\\BlockItems_GeneratedBlockInfos\\UserDrive\\Stadium";
-    if (fullName.StartsWith(customPrefix) && fullName.EndsWith("bx_CustomBlock")) {
-        return IO::FromUserGameFolder("Blocks" + fullName.SubStr(customPrefix.Length).Replace("bx_CustomBlock", "bx"));
+    // Custom blocks show up under a generated fake folder with a
+    // "_CustomBlock" suffix. The real file sits in the user's Trackmania
+    // folder, under Blocks or Items.
+    if (fullName.EndsWith("_CustomBlock")) {
+        return FindCustomBlockFile(fullName);
     }
 
-    if (!fid.IsReadOnly && fullName != "<virtual>" && !fullName.StartsWith("<fake>")) {
+    if (!fid.IsReadOnly && fullName != "<virtual>" && !fullName.StartsWith("<fake>") && IO::FileExists(fullName)) {
         return fullName;
     }
 
-    string dir = fid.ParentFolder is null ? "" : string(fid.ParentFolder.FullDirName);
-    if (!dir.StartsWith("<fake>")) {
-        auto parts = dir.Split("GameData", 2);
-        if (parts.Length < 2) {
-            return "";
-        }
-        dir = "<fake>\\GameData" + parts[1];
-    }
-
-    string extracted = IO::FromDataFolder("Extract" + dir.SubStr(6) + fid.FileName);
-    if (!IO::FileExists(extracted)) {
+    // Official blocks: extract from the game packs to OpenplanetNext/Extract,
+    // keeping the folder layout below GameData.
+    string extracted = GetExtractPath(fullName, fileName);
+    if (extracted.Length == 0 || !IO::FileExists(extracted)) {
         Fids::Extract(fid);
     }
-    return extracted;
+    if (extracted.Length > 0 && IO::FileExists(extracted)) {
+        return extracted;
+    }
+
+    // The layout guess was wrong, so look for the file by name.
+    string found = FindExtractedFile(fileName);
+    if (found.Length == 0) {
+        trace("Extracted " + fileName + " but could not find it. Full name: " + fullName);
+    }
+    return found;
+}
+
+string GetExtractPath(const string &in fullName, const string &in fileName)
+{
+    string normalized = fullName.Replace("/", "\\");
+    int ix = normalized.IndexOf("GameData\\");
+    if (ix < 0) {
+        return "";
+    }
+    return IO::FromDataFolder("Extract\\" + normalized.SubStr(ix));
+}
+
+string FindExtractedFile(const string &in fileName)
+{
+    string root = IO::FromDataFolder("Extract");
+    if (!IO::FolderExists(root)) {
+        return "";
+    }
+    auto files = IO::IndexFolder(root, true);
+    string suffix = "/" + fileName.ToLower();
+    string suffixBack = "\\" + fileName.ToLower();
+    for (uint i = 0; i < files.Length; i++) {
+        string lower = files[i].ToLower();
+        if (lower.EndsWith(suffix) || lower.EndsWith(suffixBack)) {
+            return files[i];
+        }
+    }
+    return "";
+}
+
+string FindCustomBlockFile(const string &in fullName)
+{
+    string path = fullName.Replace("/", "\\");
+    path = path.SubStr(0, path.Length - 12);
+
+    // Everything after "UserDrive\" is relative to the user's Trackmania
+    // folder, sometimes with an extra "Stadium\" in front.
+    int ix = path.IndexOf("UserDrive\\");
+    if (ix < 0) {
+        return "";
+    }
+    string rel = path.SubStr(ix + 10);
+    if (rel.StartsWith("Stadium\\")) {
+        rel = rel.SubStr(8);
+    }
+
+    array<string> candidates = {
+        IO::FromUserGameFolder(rel),
+        IO::FromUserGameFolder("Blocks\\" + rel),
+        IO::FromUserGameFolder("Items\\" + rel)
+    };
+    for (uint i = 0; i < candidates.Length; i++) {
+        if (IO::FileExists(candidates[i])) {
+            return candidates[i];
+        }
+    }
+    trace("Could not find custom block file for " + fullName);
+    return "";
 }
 
 // Reads the Gbx header and returns the icon as an image file in memory
