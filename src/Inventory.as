@@ -18,9 +18,21 @@ void CollectInventoryArticles(CGameCtnArticleNode@ node, array<CGameCtnArticleNo
     }
 
     auto article = cast<CGameCtnArticleNodeArticle>(node);
-    if (article !is null && article.Article !is null) {
+    if (article !is null && article.Article !is null && !IsItemOrMacroblock(article.Article)) {
         result.InsertLast(article);
     }
+}
+
+// Checks the file name so we can skip items and macroblocks without
+// loading them.
+bool IsItemOrMacroblock(CGameCtnArticle@ article)
+{
+    auto fid = article.CollectorFid;
+    if (fid is null) {
+        return false;
+    }
+    string fileName = string(fid.FileName).ToLower();
+    return fileName.EndsWith(".item.gbx") || fileName.EndsWith(".macroblock.gbx");
 }
 
 array<CGameCtnArticleNodeArticle@> GetInventoryArticles(CGameEditorPluginMapMapType@ pmt)
