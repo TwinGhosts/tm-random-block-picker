@@ -84,6 +84,8 @@ void RenderControls()
     S_IncludeDecoration = UI::Checkbox("Decorations", S_IncludeDecoration);
     UI::SameLine();
     S_IncludeCustom = UI::Checkbox("Custom Blocks", S_IncludeCustom);
+    UI::SameLine();
+    S_IncludeCustomItems = UI::Checkbox("Custom Items", S_IncludeCustomItems);
     UI::EndGroup();
 
     RenderChallengeStatus();
