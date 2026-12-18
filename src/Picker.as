@@ -3,6 +3,9 @@ string g_PickerError;
 bool g_Rolling = false;
 // Position in the shuffled article list while picking.
 uint g_PickCursor = 0;
+// Debug counters for custom blocks that get dropped during a roll.
+int g_CustomNoBlock = 0;
+int g_CustomFiltered = 0;
 
 // Whether a new roll may start right now.
 bool CanRoll()
@@ -105,6 +108,10 @@ void PickRandomBlocks(int count)
         }
     }
 
+    trace("Roll pool: " + articles.Length + " articles, default " + buckets[0].Length + ", decoration " + buckets[1].Length + ", custom " + buckets[2].Length);
+    g_CustomNoBlock = 0;
+    g_CustomFiltered = 0;
+
     // First pass skips soft rejects like recently rolled blocks. If that
     // leaves rows empty, a second pass allows them after all.
     for (int pass = 0; pass < 2; pass++) {
@@ -117,6 +124,8 @@ void PickRandomBlocks(int count)
             @slots[s] = TakeFromRandomKind(buckets, cursors, taken, strict);
         }
     }
+
+    trace("Custom blocks dropped: " + g_CustomNoBlock + " did not load as a block, " + g_CustomFiltered + " removed by filters");
 
     // Close the gaps when there weren't enough blocks to fill every row.
     for (uint s = 0; s < slots.Length; s++) {
@@ -191,7 +200,20 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, array<st
         }
 
         auto block = GetArticleBlock(node);
-        if (block is null || !PassesExtraFilters(block, rawName)) {
+        if (block is null) {
+            if (kind == BlockKind::Custom) {
+                g_CustomNoBlock++;
+                if (g_CustomNoBlock <= 3) {
+                    auto nod = node.Article.LoadedNod;
+                    trace("Custom article without block: " + rawName + " loaded nod: " + (nod is null ? "none" : (cast<CGameItemModel>(nod) !is null ? "item model" : "other")));
+                }
+            }
+            continue;
+        }
+        if (!PassesExtraFilters(block, rawName)) {
+            if (kind == BlockKind::Custom) {
+                g_CustomFiltered++;
+            }
             continue;
         }
         taken.InsertLast(rawName);
