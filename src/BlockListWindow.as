@@ -93,7 +93,7 @@ void RenderBlockTable()
 
     UI::TableSetupColumn("Preview", UI::TableColumnFlags::WidthFixed, float(S_PreviewSize + 8));
     UI::TableSetupColumn("Block", UI::TableColumnFlags::WidthStretch);
-    UI::TableSetupColumn("Action", UI::TableColumnFlags::WidthFixed, 92);
+    UI::TableSetupColumn("Action", UI::TableColumnFlags::WidthFixed, 130);
 
     for (uint i = 0; i < g_Blocks.Length; i++) {
         auto block = g_Blocks[i];
@@ -111,7 +111,8 @@ void RenderBlockTable()
             if (mouseMoved) {
                 g_Highlighted = index;
             }
-            if (clicked) {
+            // Clicks on the buttons are handled by the buttons themselves.
+            if (clicked && mouse.x < block.ActionLeft) {
                 SelectBlock(index);
             }
         }
@@ -152,12 +153,31 @@ void RenderBlockTable()
         vec2 cell = UI::GetCursorScreenPos();
         float contentHeight = bottom - top - UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
         float offsetY = Math::Max(0.0f, (contentHeight - UI::GetFrameHeight()) / 2.0f);
-        float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - buttonWidth - 12);
+        const float pinWidth = 30;
+        float spacing = UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).x;
+        float offsetX = Math::Max(0.0f, UI::GetContentRegionAvail().x - pinWidth - spacing - buttonWidth - 12);
         UI::SetCursorScreenPos(vec2(cell.x + offsetX, top + offsetY));
+
+        // Pin keeps this block when rolling again.
+        if (block.Pinned) {
+            UI::PushStyleColor(UI::Col::Button, vec4(0.85f, 0.60f, 0.15f, 1.0f));
+        }
+        if (UI::Button((block.Pinned ? Icons::Lock : Icons::Unlock) + "##pin", vec2(pinWidth, 0))) {
+            block.Pinned = !block.Pinned;
+        }
+        if (block.Pinned) {
+            UI::PopStyleColor();
+        }
+        if (UI::IsItemHovered()) {
+            UI::SetTooltip(block.Pinned ? "Pinned: kept when you roll again" : "Pin to keep this block when you roll again");
+        }
+
+        UI::SameLine();
         if (UI::Button(index == g_Selected ? "Selected" : "Select", vec2(buttonWidth, 0))) {
             SelectBlock(index);
         }
 
+        block.ActionLeft = cell.x;
         block.RowTop = top;
         block.RowBottom = bottom;
         UI::PopID();

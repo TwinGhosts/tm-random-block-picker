@@ -43,11 +43,27 @@ CGameEditorPluginMapMapType@ GetPluginMap()
 }
 
 // Fills g_Blocks with up to `count` different random blocks from the
-// player's editor inventory.
+// player's editor inventory. Pinned blocks keep their place.
 void PickRandomBlocks(int count)
 {
-    g_Blocks.RemoveRange(0, g_Blocks.Length);
     g_PickerError = "";
+
+    // Keep pinned entries at the same row, and drop the rest.
+    array<BlockEntry@> slots;
+    array<string> taken;
+    for (uint i = 0; i < g_Blocks.Length; i++) {
+        if (g_Blocks[i].Pinned) {
+            while (slots.Length < i) {
+                slots.InsertLast(null);
+            }
+            slots.InsertLast(g_Blocks[i]);
+            taken.InsertLast(g_Blocks[i].ArticleName);
+        }
+    }
+    while (int(slots.Length) < count) {
+        slots.InsertLast(null);
+    }
+    g_Blocks.RemoveRange(0, g_Blocks.Length);
 
     auto pmt = GetPluginMap();
     if (pmt is null) {
@@ -70,23 +86,19 @@ void PickRandomBlocks(int count)
         @articles[j] = tmp;
     }
 
-    for (uint i = 0; i < articles.Length && int(g_Blocks.Length) < count; i++) {
-        // Check the name based filters first, so we don't load blocks we
-        // won't show.
-        BlockKind kind = GetArticleKind(articles[i]);
-        if (!IsKindEnabled(kind)) {
+    uint next = 0;
+    for (uint s = 0; s < slots.Length; s++) {
+        if (slots[s] !is null) {
             continue;
         }
-        string rawName = articles[i].Article.Name;
-        if (!MatchesTags(g_ShapeTags, rawName) || !MatchesTags(g_SurfaceTags, rawName)) {
-            continue;
-        }
+        @slots[s] = TakeNextBlock(articles, next, taken);
+    }
 
-        auto block = GetArticleBlock(articles[i]);
-        if (block is null || !PassesExtraFilters(block, rawName)) {
-            continue;
+    // Close the gaps when there weren't enough blocks to fill every row.
+    for (uint s = 0; s < slots.Length; s++) {
+        if (slots[s] !is null) {
+            g_Blocks.InsertLast(slots[s]);
         }
-        g_Blocks.InsertLast(BlockEntry(block, string(articles[i].Article.NameOrDisplayName), articles[i].Article.CollectorFid, kind));
     }
 
     if (g_Blocks.Length == 0) {
@@ -96,4 +108,36 @@ void PickRandomBlocks(int count)
 
     ResetSelection();
     startnew(LoadPreviewsAsync);
+}
+
+// Walks the shuffled articles from `next` and returns the first block that
+// passes every filter and isn't already in the list, or null.
+BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &inout next, array<string>@ taken)
+{
+    while (next < articles.Length) {
+        auto node = articles[next];
+        next++;
+
+        string rawName = node.Article.Name;
+        if (taken.Find(rawName) >= 0) {
+            continue;
+        }
+        // Check the name based filters first, so we don't load blocks we
+        // won't show.
+        BlockKind kind = GetArticleKind(node);
+        if (!IsKindEnabled(kind)) {
+            continue;
+        }
+        if (!MatchesTags(g_ShapeTags, rawName) || !MatchesTags(g_SurfaceTags, rawName)) {
+            continue;
+        }
+
+        auto block = GetArticleBlock(node);
+        if (block is null || !PassesExtraFilters(block, rawName)) {
+            continue;
+        }
+        taken.InsertLast(rawName);
+        return BlockEntry(block, rawName, string(node.Article.NameOrDisplayName), node.Article.CollectorFid, kind);
+    }
+    return null;
 }

@@ -20,6 +20,10 @@ void LoadPreviewsAsync()
             return;
         }
         auto block = blocks[i];
+        // Pinned blocks kept from an earlier roll already have their icon.
+        if (block.IconLoaded) {
+            continue;
+        }
         try {
             @block.Preview = LoadBlockIcon(block.Fid);
         } catch {
