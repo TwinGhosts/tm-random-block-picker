@@ -164,17 +164,21 @@ void RenderBlockTable()
         UI::SetCursorScreenPos(vec2(cell.x + offsetX, top + offsetY));
 
         // Pin keeps this block when rolling again.
-        if (block.Pinned) {
+        // Read the state once: the click flips it, and the color pop must
+        // match the push.
+        bool pinned = block.Pinned;
+        if (pinned) {
             UI::PushStyleColor(UI::Col::Button, vec4(0.85f, 0.60f, 0.15f, 1.0f));
         }
-        if (UI::Button((block.Pinned ? Icons::Lock : Icons::Unlock) + "##pin", vec2(pinWidth, 0))) {
-            block.Pinned = !block.Pinned;
-        }
-        if (block.Pinned) {
+        bool pinClicked = UI::Button((pinned ? Icons::Lock : Icons::Unlock) + "##pin", vec2(pinWidth, 0));
+        if (pinned) {
             UI::PopStyleColor();
         }
         if (UI::IsItemHovered()) {
-            UI::SetTooltip(block.Pinned ? "Pinned: kept when you roll again" : "Pin to keep this block when you roll again");
+            UI::SetTooltip(pinned ? "Pinned: kept when you roll again" : "Pin to keep this block when you roll again");
+        }
+        if (pinClicked) {
+            block.Pinned = !pinned;
         }
 
         UI::SameLine();
