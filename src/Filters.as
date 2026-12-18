@@ -93,13 +93,59 @@ bool PassesExtraFilters(CGameCtnBlockInfo@ info, const string &in name)
     return MatchesTags(g_ShapeTags, name) && MatchesTags(g_SurfaceTags, name);
 }
 
+// Ticked shapes and surfaces are saved as a comma separated keyword list.
+[Setting hidden]
+string S_ShapeTagsSaved = "";
+
+[Setting hidden]
+string S_SurfaceTagsSaved = "";
+
+string TagsToString(array<NameTag@>@ tags)
+{
+    array<string> enabled;
+    for (uint i = 0; i < tags.Length; i++) {
+        if (tags[i].Enabled) {
+            enabled.InsertLast(tags[i].Keyword);
+        }
+    }
+    return string::Join(enabled, ",");
+}
+
+void TagsFromString(array<NameTag@>@ tags, const string &in saved)
+{
+    auto keywords = saved.Split(",");
+    for (uint i = 0; i < tags.Length; i++) {
+        tags[i].Enabled = keywords.Find(tags[i].Keyword) >= 0;
+    }
+}
+
+void LoadTagSettings()
+{
+    TagsFromString(g_ShapeTags, S_ShapeTagsSaved);
+    TagsFromString(g_SurfaceTags, S_SurfaceTagsSaved);
+}
+
+void SaveTagSettings()
+{
+    S_ShapeTagsSaved = TagsToString(g_ShapeTags);
+    S_SurfaceTagsSaved = TagsToString(g_SurfaceTags);
+}
+
 void RenderTagCheckboxes(array<NameTag@>@ tags)
 {
+    bool changed = false;
     for (uint i = 0; i < tags.Length; i++) {
         if (i > 0) {
             UI::SameLine();
         }
-        tags[i].Enabled = UI::Checkbox(tags[i].Label + "##" + tags[i].Keyword, tags[i].Enabled);
+        bool enabled = UI::Checkbox(tags[i].Label + "##" + tags[i].Keyword, tags[i].Enabled);
+        if (enabled != tags[i].Enabled) {
+            tags[i].Enabled = enabled;
+            changed = true;
+        }
+    }
+    if (changed) {
+        SaveTagSettings();
     }
 }
 

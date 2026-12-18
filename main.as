@@ -1,6 +1,7 @@
 void Main()
 {
     print("Random Block Picker loaded.");
+    LoadTagSettings();
 
     // Pick a fresh set of blocks every time the map editor opens.
     bool wasInEditor = false;
