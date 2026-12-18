@@ -7,10 +7,10 @@ class BlockEntry
     string PageName;
     UI::Texture@ Preview;
 
-    BlockEntry(CGameCtnBlockInfo@ info)
+    BlockEntry(CGameCtnBlockInfo@ info, const string &in displayName = "")
     {
         @Info = info;
-        Name = string(info.Name);
+        Name = displayName.Length > 0 ? displayName : string(info.Name);
         Description = string(info.Description);
         PageName = string(info.PageName);
     }
