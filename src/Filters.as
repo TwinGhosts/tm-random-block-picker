@@ -171,5 +171,7 @@ void RenderExtraFilters()
     UI::SetNextItemWidth(120);
     S_NoRepeatRolls = UI::SliderInt("No repeats for this many rolls", S_NoRepeatRolls, 0, 10);
 
+    RenderSeedControls();
+
     RenderExcludedList();
 }

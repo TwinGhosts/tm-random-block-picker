@@ -79,8 +79,9 @@ void PickRandomBlocks(int count)
 
     // Shuffle the article list, then take blocks from the front until we
     // have enough. Items and macroblocks are skipped.
+    SeedForRoll();
     for (int i = int(articles.Length) - 1; i > 0; i--) {
-        int j = Math::Rand(0, i + 1);
+        int j = g_Rng.NextInt(i + 1);
         auto tmp = articles[i];
         @articles[i] = articles[j];
         @articles[j] = tmp;
@@ -129,7 +130,7 @@ BlockEntry@ TakeNextBlock(array<CGameCtnArticleNodeArticle@>@ articles, uint &in
         if (taken.Find(rawName) >= 0 || IsExcluded(rawName)) {
             continue;
         }
-        if (strict && WasRolledRecently(rawName)) {
+        if (strict && !IsSeedFixed() && WasRolledRecently(rawName)) {
             continue;
         }
         // Check the name based filters first, so we don't load blocks we
