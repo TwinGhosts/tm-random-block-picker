@@ -22,7 +22,13 @@ void RenderBlockListWindow()
 // Roll button, result count and the block type filters.
 void RenderControls()
 {
-    if (UI::Button("Roll")) {
+    // Big green Roll button.
+    UI::PushStyleColor(UI::Col::Button, vec4(0.16f, 0.62f, 0.28f, 1.0f));
+    UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.20f, 0.74f, 0.34f, 1.0f));
+    UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
+    bool roll = UI::Button("Roll", vec2(140, 40));
+    UI::PopStyleColor(3);
+    if (roll) {
         PickRandomBlocks(S_BlockCount);
     }
 
