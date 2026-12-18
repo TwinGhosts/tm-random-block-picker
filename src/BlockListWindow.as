@@ -8,17 +8,42 @@ void RenderBlockListWindow()
     if (UI::Begin("Random Block Picker", S_ShowWindow)) {
         RenderControls();
 
-        if (g_Rolling) {
-            RenderContentSpinner();
-        } else if (g_PickerError.Length > 0) {
-            UI::TextDisabled(g_PickerError);
-        } else if (g_Blocks.Length == 0) {
-            UI::TextDisabled("No blocks picked yet.");
-        } else {
-            RenderBlockTable();
+        // Extra options live in their own tabs so the results stay roomy.
+        if (UI::BeginTabBar("PickerTabs")) {
+            if (UI::BeginTabItem("Results")) {
+                RenderResultsTab();
+                UI::EndTabItem();
+            }
+            if (UI::BeginTabItem("Filters")) {
+                RenderFiltersTab();
+                UI::EndTabItem();
+            }
+            if (UI::BeginTabItem("Roll options")) {
+                RenderRollOptionsTab();
+                UI::EndTabItem();
+            }
+            EnsureExcludedLoaded();
+            if (UI::BeginTabItem("Excluded (" + g_Excluded.Length + ")###Excluded")) {
+                RenderExcludedTab();
+                UI::EndTabItem();
+            }
+            UI::EndTabBar();
         }
     }
     UI::End();
+}
+
+void RenderResultsTab()
+{
+    if (g_Rolling) {
+        RenderContentSpinner();
+    } else if (g_PickerError.Length > 0) {
+        UI::TextDisabled(g_PickerError);
+    } else if (g_Blocks.Length == 0) {
+        UI::TextDisabled("No blocks picked yet.");
+    } else {
+        RenderBlockTable();
+    }
 }
 
 // Big spinner in the middle of the content area while rolling.
@@ -62,9 +87,6 @@ void RenderControls()
     UI::EndGroup();
 
     RenderChallengeStatus();
-    RenderExtraFilters();
-
-    UI::Separator();
 }
 
 const vec4 HIGHLIGHT_COLOR = vec4(0.30f, 0.50f, 0.95f, 0.35f);

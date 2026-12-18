@@ -165,38 +165,43 @@ void RenderTagCheckboxes(array<NameTag@>@ tags)
     }
 }
 
-void RenderExtraFilters()
+// Filters tab: what kinds of blocks may come up.
+void RenderFiltersTab()
 {
-    if (!UI::CollapsingHeader("More filters")) {
-        return;
-    }
+    UI::TextDisabled("Skip");
+    S_SkipEffects = UI::Checkbox("Effect blocks", S_SkipEffects);
+    UI::SameLine();
+    S_SkipCheckpoints = UI::Checkbox("Checkpoints", S_SkipCheckpoints);
+    UI::SameLine();
+    S_SkipStartFinish = UI::Checkbox("Start/finish", S_SkipStartFinish);
+    UI::SameLine();
+    S_SkipPenalty = UI::Checkbox("Penalty", S_SkipPenalty);
 
-    S_SkipEffects = UI::Checkbox("No effect blocks", S_SkipEffects);
-    UI::SameLine();
-    S_SkipCheckpoints = UI::Checkbox("No checkpoints", S_SkipCheckpoints);
-    UI::SameLine();
-    S_SkipStartFinish = UI::Checkbox("No start/finish", S_SkipStartFinish);
-    UI::SameLine();
-    S_SkipPenalty = UI::Checkbox("No penalty", S_SkipPenalty);
-
+    UI::Separator();
     UI::TextDisabled("Shape (none ticked = all)");
     RenderTagCheckboxes(g_ShapeTags);
     UI::TextDisabled("Surface (none ticked = all)");
     RenderTagCheckboxes(g_SurfaceTags);
+}
 
-    UI::SetNextItemWidth(120);
+// Roll options tab: how rolling behaves.
+void RenderRollOptionsTab()
+{
+    UI::SetNextItemWidth(140);
     S_EffectChance = UI::SliderInt("Effect block chance (%)", S_EffectChance, 0, 100);
 
-    UI::SetNextItemWidth(120);
+    UI::SetNextItemWidth(140);
     S_NoRepeatRolls = UI::SliderInt("No repeats for this many rolls", S_NoRepeatRolls, 0, 10);
 
+    UI::Separator();
+    UI::TextDisabled("Seed");
     RenderSeedControls();
 
-    bool challenge = UI::Checkbox("Challenge mode: place the selected block before rolling again", S_ChallengeMode);
+    UI::Separator();
+    UI::TextDisabled("Challenge");
+    bool challenge = UI::Checkbox("Place the selected block before rolling again", S_ChallengeMode);
     if (challenge != S_ChallengeMode) {
         S_ChallengeMode = challenge;
         ChallengeReset();
     }
-
-    RenderExcludedList();
 }

@@ -78,13 +78,10 @@ void ExcludeRow(int index)
     }
 }
 
-// List of excluded blocks with a button to bring each one back.
-void RenderExcludedList()
+// Excluded tab: every excluded block with a button to bring it back.
+void RenderExcludedTab()
 {
     EnsureExcludedLoaded();
-    if (!UI::TreeNode("Excluded blocks (" + g_Excluded.Length + ")###excluded")) {
-        return;
-    }
     if (g_Excluded.Length == 0) {
         UI::TextDisabled("Right click a result to exclude it.");
     } else {
@@ -103,7 +100,6 @@ void RenderExcludedList()
             UI::PopID();
         }
     }
-    UI::TreePop();
 }
 
 // Right click menu for a result row.
