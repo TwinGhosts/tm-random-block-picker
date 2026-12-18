@@ -56,16 +56,27 @@ void RenderContentSpinner()
 
 void RenderControls()
 {
-    UI::PushStyleColor(UI::Col::Button, vec4(0.16f, 0.62f, 0.28f, 1.0f));
-    UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.20f, 0.74f, 0.34f, 1.0f));
-    UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
     float rollHeight = UI::GetFrameHeight() * 2.0f + UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).y;
-    UI::BeginDisabled(!CanRoll());
-    bool roll = UI::Button("Roll (" + tostring(S_RollKey) + ")", vec2(140, rollHeight));
-    UI::EndDisabled();
-    UI::PopStyleColor(3);
-    if (roll) {
-        RequestRoll();
+    if (g_Rolling) {
+        UI::PushStyleColor(UI::Col::Button, vec4(0.70f, 0.20f, 0.20f, 1.0f));
+        UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.82f, 0.26f, 0.26f, 1.0f));
+        UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.58f, 0.15f, 0.15f, 1.0f));
+        bool cancel = UI::Button("Cancel roll", vec2(140, rollHeight));
+        UI::PopStyleColor(3);
+        if (cancel) {
+            CancelRoll();
+        }
+    } else {
+        UI::PushStyleColor(UI::Col::Button, vec4(0.16f, 0.62f, 0.28f, 1.0f));
+        UI::PushStyleColor(UI::Col::ButtonHovered, vec4(0.20f, 0.74f, 0.34f, 1.0f));
+        UI::PushStyleColor(UI::Col::ButtonActive, vec4(0.12f, 0.50f, 0.22f, 1.0f));
+        UI::BeginDisabled(!CanRoll());
+        bool roll = UI::Button("Roll (" + tostring(S_RollKey) + ")", vec2(140, rollHeight));
+        UI::EndDisabled();
+        UI::PopStyleColor(3);
+        if (roll) {
+            RequestRoll();
+        }
     }
 
     UI::SameLine();
@@ -82,6 +93,7 @@ void RenderControls()
     S_IncludeCustomItems = UI::Checkbox("Custom Items", S_IncludeCustomItems);
     UI::EndGroup();
 
+    RenderLargeInventoryWarning();
     RenderChallengeStatus();
 }
 
