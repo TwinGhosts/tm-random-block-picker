@@ -9,6 +9,7 @@ void Main()
         bool inEditor = GetPluginMap() !is null;
         if (inEditor && !wasInEditor) {
             ChallengeReset();
+            InvalidateInventory();
             sleep(1000);
             RollAsync();
         }
